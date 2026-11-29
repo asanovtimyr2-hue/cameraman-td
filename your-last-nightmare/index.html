@@ -27,12 +27,87 @@
   /* ===== Сцена после вспышки (глаза открываются) ===== */
   #world {
     z-index: 1;
-    background: radial-gradient(ellipse at 50% 60%, #3a3630 0%, #17150f 55%, #050505 100%);
+    background: radial-gradient(ellipse at 50% 22%, #33291a 0%, #191308 48%, #040302 100%);
     opacity: 0;
     filter: blur(18px) brightness(.25);
     transition: opacity 2.5s ease, filter 4s ease;
   }
   #world.open { opacity: 1; filter: blur(0px) brightness(1); }
+
+  /* ===== Комната: лампа, стол, картина, руки ===== */
+  #room { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+  #lampCord {
+    position: absolute; top: 0; left: 50%; width: 3px; margin-left: -1px;
+    height: 11vh; background: #0d0b08;
+  }
+  #lampShade {
+    position: absolute; top: 11vh; left: 50%; width: 0; height: 0; margin-left: -64px;
+    border-left: 64px solid rgba(0,0,0,0);
+    border-right: 64px solid rgba(0,0,0,0);
+    border-top: 46px solid #221a10;
+  }
+  #lampBulb {
+    position: absolute; top: 11vh; margin-top: 40px; left: 50%; margin-left: -13px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #ffe9b0;
+    box-shadow: 0 0 28px 12px rgba(255,225,150,.5), 0 0 90px 46px rgba(255,200,100,.16);
+  }
+  #lampCone {
+    position: absolute; top: 11vh; margin-top: 44px; left: 50%; margin-left: -170px;
+    width: 340px; height: 60vh;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,220,140,.15), rgba(255,220,140,0) 72%);
+    pointer-events: none;
+  }
+
+  #table { position: absolute; bottom: 0; left: 50%; width: 72vw; margin-left: -36vw; height: 32vh; }
+  #tableTop {
+    position: absolute; top: 0; left: 0; width: 100%; height: 30%;
+    background: #3d2c18; border-top: 3px solid #554022;
+    transform: perspective(320px) rotateX(36deg); transform-origin: 50% 0;
+  }
+  #tableFront { position: absolute; top: 22%; left: 0; width: 100%; height: 78%; background: linear-gradient(#2b1e10, #150e08); }
+
+  #rope {
+    position: absolute; bottom: -6vh; left: 50%; margin-left: -30vw;
+    width: 60vw; height: 12vh; border-radius: 50%;
+    border: 7px solid #4a3820; border-top-color: rgba(0,0,0,0);
+    opacity: .85;
+  }
+
+  #frame {
+    position: absolute; left: 50%; top: 60vh; margin-left: -100px; margin-top: 0;
+    width: 200px; height: 140px;
+    box-shadow: 0 16px 36px rgba(0,0,0,.65);
+    transform: rotateX(52deg) scale(.85);
+    transform-origin: 50% 100%;
+    transition: top 2.6s ease, margin-top 2.6s ease, transform 2.6s ease, filter 7s ease;
+    z-index: 4;
+  }
+  #portrait { display: block; width: 200px; height: 140px; }
+
+  .hand {
+    position: absolute; bottom: -26vh; width: 150px; height: 230px;
+    opacity: 0; z-index: 5;
+    transition: bottom 2s ease, opacity 2s ease;
+  }
+  .hand.up { bottom: 15vh; opacity: .92; }
+  #handL { left: 50%; margin-left: -205px; }
+  #handR { left: 50%; margin-left: 55px; }
+
+  /* ===== Пугающие эффекты и затемнение ===== */
+  #fearVignette {
+    z-index: 9; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 26%, rgba(0,0,0,.97) 92%);
+    opacity: 0; transition: opacity 1s ease;
+  }
+  #fearPulse {
+    z-index: 9; pointer-events: none;
+    background: #4d0000; opacity: 0; transition: opacity .12s ease;
+  }
+  #blackout {
+    z-index: 14; background: #000; opacity: 0; transition: opacity .35s ease;
+  }
 
   #haze {
     z-index: 2;
@@ -49,7 +124,7 @@
     left: 0;
     width: 100%;
     bottom: 8%;
-    z-index: 3;
+    z-index: 16;
     text-align: center;
     color: rgba(220, 215, 205, .55);
     font-size: 18px;
@@ -214,9 +289,79 @@
 </head>
 <body>
 
-  <!-- Сцена после вспышки -->
-  <div id="world" class="layer"></div>
-  <div id="haze" class="layer"></div>
+  <!-- Сцена после вспышки: комната -->
+  <div id="world" class="layer">
+    <div id="room">
+      <div id="lampCone"></div>
+      <div id="lampCord"></div>
+      <div id="lampShade"></div>
+      <div id="lampBulb"></div>
+      <div id="table">
+        <div id="tableTop"></div>
+        <div id="tableFront"></div>
+      </div>
+      <div id="rope"></div>
+      <div id="frame">
+        <svg id="portrait" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="200" height="150" rx="4" fill="#b58e3e"/>
+          <rect x="9" y="9" width="182" height="132" fill="#d9c68f"/>
+          <rect x="9" y="9" width="182" height="56" fill="#c9b47c"/>
+          <rect x="9" y="110" width="182" height="7" fill="#82592b"/>
+          <rect x="9" y="114" width="182" height="27" fill="#6e4a22"/>
+          <rect x="95" y="99" width="10" height="12" fill="#5a7d9a"/>
+          <path d="M97 100 L100 90 L103 100 Z" fill="#4a6d3a"/>
+          <path d="M40 112 L46 88 L58 88 L64 112 Z" fill="#c9484f"/>
+          <circle cx="52" cy="76" r="11" fill="#f2cba4"/>
+          <path d="M41 76 Q42 62 52 62 Q62 62 63 76 L63 70 Q60 58 52 58 Q44 58 41 70 Z" fill="#6b4a2a"/>
+          <path d="M41 76 Q40 84 44 88 L44 76 Z" fill="#6b4a2a"/>
+          <path d="M63 76 Q64 84 60 88 L60 76 Z" fill="#6b4a2a"/>
+          <circle cx="48" cy="77" r="1.6" fill="#241d16"/>
+          <circle cx="56" cy="77" r="1.6" fill="#241d16"/>
+          <path d="M47 83 Q52 87 57 83" stroke="#a5553f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M74 112 L78 88 L98 88 L102 112 Z" fill="#46689c"/>
+          <circle cx="88" cy="74" r="12" fill="#f2cba4"/>
+          <path d="M76 72 Q78 60 88 60 Q98 60 100 72 L100 68 Q96 56 88 56 Q80 56 76 68 Z" fill="#3a2c1c"/>
+          <circle cx="84" cy="75" r="1.7" fill="#241d16"/>
+          <circle cx="92" cy="75" r="1.7" fill="#241d16"/>
+          <path d="M83 81 Q88 85 93 81" stroke="#a5553f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M110 112 L115 88 L137 88 L142 112 Z" fill="#7a4a7a"/>
+          <circle cx="126" cy="74" r="12" fill="#f2cba4"/>
+          <path d="M114 74 Q114 60 126 60 Q138 60 138 74 L138 92 L134 92 L134 78 Q126 70 118 78 L118 92 L114 92 Z" fill="#7a5a33"/>
+          <circle cx="122" cy="75" r="1.7" fill="#241d16"/>
+          <circle cx="130" cy="75" r="1.7" fill="#241d16"/>
+          <path d="M121 81 Q126 85 131 81" stroke="#a5553f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M148 112 L153 88 L175 88 L180 112 Z" fill="#33302c"/>
+          <circle cx="164" cy="74" r="12" fill="#f2cba4"/>
+          <path d="M152 72 Q154 60 164 60 Q174 60 176 72 L176 68 Q172 56 164 56 Q156 56 152 68 Z" fill="#2a2118"/>
+          <rect x="151" y="60" width="26" height="26" fill="#000000"/>
+        </svg>
+      </div>
+      <div id="handL" class="hand">
+        <svg viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#171310">
+            <rect x="18" y="52" width="64" height="86" rx="26"/>
+            <rect x="20" y="4" width="13" height="66" rx="6.5"/>
+            <rect x="36" y="0" width="13" height="72" rx="6.5"/>
+            <rect x="52" y="2" width="13" height="70" rx="6.5"/>
+            <rect x="68" y="8" width="13" height="64" rx="6.5"/>
+            <rect x="74" y="66" width="24" height="12" rx="6" transform="rotate(-35 74 66)"/>
+          </g>
+        </svg>
+      </div>
+      <div id="handR" class="hand">
+        <svg viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#171310">
+            <rect x="18" y="52" width="64" height="86" rx="26"/>
+            <rect x="20" y="4" width="13" height="66" rx="6.5"/>
+            <rect x="36" y="0" width="13" height="72" rx="6.5"/>
+            <rect x="52" y="2" width="13" height="70" rx="6.5"/>
+            <rect x="68" y="8" width="13" height="64" rx="6.5"/>
+            <rect x="2" y="66" width="24" height="12" rx="6" transform="rotate(35 14 72)"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
   <div id="todo">продолжение следует...</div>
 
   <!-- Веки -->
@@ -231,6 +376,9 @@
     <div class="line" id="line4"></div>
   </div>
 
+  <div id="fearVignette" class="layer"></div>
+  <div id="fearPulse" class="layer"></div>
+  <div id="blackout" class="layer"></div>
   <div id="vignette" class="layer"></div>
   <div id="flash" class="layer"></div>
 
@@ -256,8 +404,14 @@
   var audioCtx = null;
   var ambientNodes = [];
   var finished = false;
+  var roomEnded = false;
   var sceneToken = 0;
   var garbleTimer = null;
+  var shakeTimer = null;
+  var pulseTimer = null;
+  var heartTimer = null;
+  var heartRate = 950;
+  var sceneAudio = [];
 
   /* ============================================================
      ЗВУК — жуткий эмбиент, генерируется в браузере (Web Audio)
@@ -413,6 +567,125 @@
     osc.stop(t + 1.7);
   }
 
+  /* ============================================================
+     ЗВУКИ КОМНАТЫ: лампа, сердцебиение, тревожный подъём
+     ============================================================ */
+  function lampBuzzStart() {
+    if (!audioCtx) return;
+    var ctx = audioCtx;
+    var g = ctx.createGain();
+    g.gain.value = 0.015;
+    var lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 260;
+    var freqs = [60, 119];
+    for (var i = 0; i < freqs.length; i++) {
+      var o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = freqs[i];
+      o.connect(lp);
+      o.start();
+      sceneAudio.push(o);
+    }
+    lp.connect(g);
+    g.connect(ctx.destination);
+  }
+
+  function lampClick() {
+    if (!audioCtx) return;
+    var ctx = audioCtx;
+    var t = ctx.currentTime;
+    var src = ctx.createBufferSource();
+    src.buffer = makeNoiseBuffer(ctx, 0.06);
+    var hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 1500;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.14, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+    src.connect(hp);
+    hp.connect(g);
+    g.connect(ctx.destination);
+    src.start(t);
+  }
+
+  function heartThump(vol) {
+    if (!audioCtx) return;
+    var ctx = audioCtx;
+    function beatAt(t0, v) {
+      var o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(58, t0);
+      o.frequency.exponentialRampToValueAtTime(30, t0 + 0.12);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(v, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(t0);
+      o.stop(t0 + 0.3);
+    }
+    var t = ctx.currentTime;
+    beatAt(t, vol);
+    beatAt(t + 0.3, vol * 0.65);
+  }
+
+  function startHeart() {
+    function beat() {
+      if (finished || roomEnded) return;
+      try { heartThump(0.5); } catch (e) {}
+      heartTimer = setTimeout(beat, heartRate);
+    }
+    beat();
+  }
+
+  function tensionRiser() {
+    if (!audioCtx) return;
+    var ctx = audioCtx;
+    var t = ctx.currentTime;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.11, t + 7.5);
+    var lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(300, t);
+    lp.frequency.linearRampToValueAtTime(1400, t + 8);
+    var freqs = [110, 116.5, 220.7];
+    for (var i = 0; i < freqs.length; i++) {
+      var o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = freqs[i];
+      o.connect(lp);
+      o.start();
+      sceneAudio.push(o);
+    }
+    lp.connect(g);
+    g.connect(ctx.destination);
+
+    var noise = ctx.createBufferSource();
+    noise.buffer = makeNoiseBuffer(ctx, 8);
+    noise.loop = true;
+    var ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.linearRampToValueAtTime(0.05, t + 8);
+    noise.connect(ng);
+    ng.connect(ctx.destination);
+    noise.start();
+    sceneAudio.push(noise);
+  }
+
+  function stopAllAudio() {
+    stopAmbient();
+    try {
+      var now = audioCtx ? audioCtx.currentTime : 0;
+      for (var i = 0; i < sceneAudio.length; i++) {
+        try { sceneAudio[i].stop(now + 0.4); } catch (e) {}
+      }
+    } catch (e) {}
+    sceneAudio = [];
+  }
+
   function stopAmbient() {
     if (!audioCtx) return;
     try {
@@ -494,10 +767,8 @@
   }
 
   function endCutscene() {
-    if (finished) return;
-    finished = true;
+    sceneToken++;
     vignette.className = 'layer';
-    skipBtn.style.display = 'none';
     $('cutscene').style.display = 'none';
     $('flash').className = 'layer max';
     flashSound();
@@ -510,11 +781,120 @@
     $('world').className = 'layer open';
     $('lidTop').className = 'lid open';
     $('lidBottom').className = 'lid open';
-    setTimeout(function () { $('todo').style.opacity = '1'; }, 2600);
     setTimeout(function () {
       $('lidTop').style.display = 'none';
       $('lidBottom').style.display = 'none';
     }, 3000);
+    setTimeout(startRoomScene, 3200);
+  }
+
+  /* ============================================================
+     СЦЕНА В КОМНАТЕ: лампа, руки, картина, ухудшение
+     ============================================================ */
+  function lampFlickerStart() {
+    var bulb = $('lampBulb');
+    var cone = $('lampCone');
+    function flick() {
+      if (roomEnded) return;
+      var on = Math.random() > 0.26;
+      var o = on ? (0.75 + Math.random() * 0.25) : (0.06 + Math.random() * 0.18);
+      bulb.style.opacity = o;
+      cone.style.opacity = o * 0.9;
+      if (!on) { try { lampClick(); } catch (e) {} }
+      setTimeout(flick, (on ? 130 : 40) + Math.random() * 300);
+    }
+    flick();
+  }
+
+  function startRoomScene() {
+    var token = ++sceneToken;
+    roomEnded = false;
+    lampFlickerStart();
+    try { lampBuzzStart(); } catch (e) {}
+
+    setTimeout(function () {
+      if (token !== sceneToken) return;
+      $('handL').className = 'hand up';
+      $('handR').className = 'hand up';
+    }, 2400);
+
+    setTimeout(function () {
+      if (token !== sceneToken) return;
+      var f = $('frame');
+      f.style.top = '50%';
+      f.style.marginTop = '-70px';
+      f.style.transform = 'rotateX(0deg) scale(1.55)';
+    }, 3200);
+
+    setTimeout(function () {
+      if (token !== sceneToken) return;
+      startZoom(token);
+    }, 6600);
+  }
+
+  function startZoom(token) {
+    var f = $('frame');
+    f.style.transition = 'transform 8s linear, filter 8s ease';
+    f.style.transform = 'rotateX(0deg) scale(3.4)';
+    f.style.filter = 'blur(1.5px) contrast(1.15)';
+
+    var fv = $('fearVignette');
+    fv.style.transition = 'opacity 8s linear';
+    fv.style.opacity = '1';
+
+    try { startHeart(); tensionRiser(); } catch (e) {}
+
+    shakeTimer = setInterval(function () {
+      if (token !== sceneToken) { clearInterval(shakeTimer); return; }
+      var amp = Math.min(2 + (Date.now() % 8000) / 8000 * 7, 9);
+      $('room').style.transform = 'translate(' +
+        ((Math.random() * 2 - 1) * amp).toFixed(1) + 'px,' +
+        ((Math.random() * 2 - 1) * amp).toFixed(1) + 'px)';
+    }, 60);
+
+    pulseTimer = setInterval(function () {
+      if (token !== sceneToken) { clearInterval(pulseTimer); return; }
+      $('fearPulse').style.opacity = (0.08 + Math.random() * 0.3).toFixed(2);
+      setTimeout(function () { $('fearPulse').style.opacity = '0'; }, 90 + Math.random() * 140);
+    }, 430);
+
+    setTimeout(function () {
+      if (token !== sceneToken) return;
+      heartRate = Math.max(400, heartRate - 65);
+    }, 700);
+    setTimeout(function () {
+      if (token !== sceneToken) return;
+      heartRate = Math.max(400, heartRate - 65);
+    }, 1400);
+    setTimeout(function () {
+      if (token !== sceneToken) return;
+      heartRate = 380;
+    }, 2200);
+
+    setTimeout(function () {
+      if (token !== sceneToken) return;
+      finishAll();
+    }, 8600);
+  }
+
+  function finishAll() {
+    roomEnded = true;
+    finished = true;
+    sceneToken++;
+    if (garbleTimer) { clearInterval(garbleTimer); garbleTimer = null; }
+    if (shakeTimer) clearInterval(shakeTimer);
+    if (pulseTimer) clearInterval(pulseTimer);
+    if (heartTimer) clearTimeout(heartTimer);
+    try { stopAllAudio(); } catch (e) {}
+    $('room').style.transform = 'none';
+    $('fearVignette').style.opacity = '0';
+    $('fearPulse').style.opacity = '0';
+    $('flash').className = 'layer';
+    vignette.className = 'layer';
+    skipBtn.style.display = 'none';
+    $('cutscene').style.display = 'none';
+    $('blackout').style.opacity = '1';
+    setTimeout(function () { $('todo').style.opacity = '1'; }, 1800);
   }
 
   /* ============================================================
@@ -547,7 +927,7 @@
     sceneToken++;
     if (garbleTimer) { clearInterval(garbleTimer); garbleTimer = null; }
     for (var i = 0; i < steps.length; i++) hideLine($(steps[i].id));
-    endCutscene();
+    finishAll();
   }
 
   /* ============================================================
@@ -558,6 +938,8 @@
     sceneToken++;
     startScreen.className = 'layer gone';
     requestFullscreen();
+    finished = false;
+    roomEnded = false;
     finished = false;
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
