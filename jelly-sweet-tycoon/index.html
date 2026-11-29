@@ -884,6 +884,11 @@ function toast(msg) {
 /* ================= ЗВУК ================= */
 
 let audioCtx = null;
+let tickTimers = [];
+function clearTicks() {
+  tickTimers.forEach(clearTimeout);
+  tickTimers = [];
+}
 function tickSound(freq, vol) {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1029,15 +1034,19 @@ function startRoll() {
   bar.style.transition = 'width ' + dur + 's cubic-bezier(.1,.7,.15,1)';
   bar.style.width = '100%';
 
-  /* тиканье рулетки: интервалы растут вместе с замедлением ленты */
-  let t = 0, delay = 0.035 * (dur / 4);
-  for (let i = 0; i < 34; i++) {
-    t += delay; delay *= 1.13;
-    setTimeout(() => tickSound(700 + Math.random() * 300, 0.03), t * 1000);
+  /* тиканье рулетки: интервалы растут вместе с замедлением ленты, суммарно не дольше крутки */
+  clearTicks();
+  const ratio = 1.13, steps = 26;
+  const totalK = (Math.pow(ratio, steps) - 1) / (ratio - 1);
+  let t = 0, delay = (dur * 0.9) / totalK;
+  for (let i = 0; i < steps; i++) {
+    t += delay; delay *= ratio;
+    tickTimers.push(setTimeout(() => tickSound(700 + Math.random() * 300, 0.03), t * 1000));
   }
 
   strip.addEventListener('transitionend', function onEnd() {
     strip.removeEventListener('transitionend', onEnd);
+    clearTicks();
     spinning = false;
     el('rollBtn').disabled = false;
     bar.style.width = '100%';
@@ -1128,6 +1137,7 @@ function openCrate(id) {
 }
 
 function closeCrate() {
+  clearTicks();
   if (spinning) { toast('Дождись окончания крутки'); return; }
   openCrateId = null;
   el('crateModal').classList.remove('open');
@@ -1269,11 +1279,65 @@ function branchPath(key) {
   return 'M500 530 L' + pts.map(p => p[0] + ' ' + p[1]).join(' L');
 }
 
-function nodeIcon(key, idx) {
-  if (key === 'luck') return '<g fill="IC"><circle cx="-5" cy="-5" r="5.5"/><circle cx="5" cy="-5" r="5.5"/><circle cx="-5" cy="5" r="5.5"/><circle cx="5" cy="5" r="5.5"/><rect x="-1.6" y="4" width="3.2" height="10" rx="1.6" transform="rotate(25 0 9)"/></g>';
-  if (key === 'speed') return '<polygon points="4,-13 -8,2 -1,2 -4,13 9,-3 1,-3" fill="IC"/>';
-  if (key === 'income') return '<g><circle r="10" fill="none" stroke="IC" stroke-width="3"/><circle r="4" fill="IC"/></g>';
-  return '<text y="6" text-anchor="middle" font-size="15" font-weight="bold" fill="IC" font-family="sans-serif">×' + (idx + 2) + '</text>';
+/* --- мини-модельки для узлов дерева --- */
+
+const PIP_LAYOUT = {
+  1: [[0, 0]],
+  2: [[-1, -1], [1, 1]],
+  3: [[-1, -1], [0, 0], [1, 1]],
+  4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
+  5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+  6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]
+};
+
+function dieModel(size, pips, speedLines) {
+  let g = '<g transform="rotate(-8)">';
+  if (speedLines) g += '<path d="M-21 -4 h11 M-24 1 h14 M-21 6 h11" stroke="#ffb347" stroke-width="2.4" stroke-linecap="round"/>';
+  g += '<rect x="' + (-size / 2) + '" y="' + (-size / 2) + '" width="' + size + '" height="' + size + '" rx="' + (size * 0.22) + '" fill="url(#gJellyBlue)" stroke="#1d4ed8" stroke-width="1.4"/>';
+  g += '<rect x="' + (-size / 2) + '" y="' + (-size / 2) + '" width="' + size + '" height="' + (size * 0.42) + '" rx="' + (size * 0.2) + '" fill="#fff" opacity=".18"/>';
+  const k = size * 0.24;
+  for (const p of (PIP_LAYOUT[pips] || PIP_LAYOUT[1])) {
+    g += '<circle cx="' + (p[0] * k) + '" cy="' + (p[1] * k) + '" r="' + (size * 0.09) + '" fill="#fff"/>';
+  }
+  return g + '</g>';
+}
+
+function diceGroup(count) {
+  if (count <= 2) {
+    return '<g transform="translate(-6.5,4)">' + dieModel(16, 2, false) + '</g>' +
+           '<g transform="translate(7,-4)">' + dieModel(16, 5, false) + '</g>';
+  }
+  return '<g transform="translate(-9,5)">' + dieModel(13, 1, false) + '</g>' +
+         '<g transform="translate(0,-3)">' + dieModel(13, 3, false) + '</g>' +
+         '<g transform="translate(9,6)">' + dieModel(13, 6, false) + '</g>';
+}
+
+function cloverModel(sparkles) {
+  let g = '<path d="M0 4 Q-2 10 -6 13" stroke="#15803d" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="-6.5" cy="-4.5" r="6" fill="url(#gJellyGreen)" stroke="#15803d" stroke-width="1.2"/>' +
+    '<circle cx="6.5" cy="-4.5" r="6" fill="url(#gJellyGreen)" stroke="#15803d" stroke-width="1.2"/>' +
+    '<circle cx="-6.5" cy="6.5" r="6" fill="url(#gJellyGreen)" stroke="#15803d" stroke-width="1.2"/>' +
+    '<circle cx="6.5" cy="6.5" r="6" fill="url(#gJellyGreen)" stroke="#15803d" stroke-width="1.2"/>' +
+    '<circle cx="-8.5" cy="-6.5" r="1.8" fill="#fff" opacity=".5"/>';
+  for (let i = 0; i < sparkles; i++) {
+    g += '<path d="M' + (11 + i * 2) + ' ' + (-15 + i * 7) + ' l1.4 2.8 l2.8 1.4 l-2.8 1.4 l-1.4 2.8 l-1.4 -2.8 l-2.8 -1.4 l2.8 -1.4 Z" fill="#ffd166"/>';
+  }
+  return g;
+}
+
+function kioskModel(coins) {
+  let g = ART.kiosk.replace('<svg ', '<svg x="-21" y="-21" width="42" height="42" ');
+  for (let i = 0; i < Math.min(coins, 3); i++) {
+    g += '<circle cx="' + (12 + i * 4) + '" cy="' + (16 - i * 6) + '" r="3.2" fill="url(#gGold)" stroke="#c98a00" stroke-width=".8"/>';
+  }
+  return g;
+}
+
+function nodeIcon(key, idx, bought) {
+  if (key === 'luck') return cloverModel(idx);
+  if (key === 'speed') return dieModel(22, idx + 1, true);
+  if (key === 'income') return kioskModel(idx);
+  return diceGroup(idx + 2);
 }
 
 let selNode = { key: 'luck', idx: 0 };
@@ -1295,8 +1359,7 @@ function renderTree() {
       s += '<circle class="ring" cx="' + x + '" cy="' + y + '" r="24" fill="' + (bought ? 'rgba(0,0,0,.55)' : '#150b28') +
         '" stroke="' + (locked ? 'rgba(255,255,255,.16)' : L.color) + '" stroke-width="' + (bought || next ? 4 : 2.5) + '"' +
         (bought ? ' filter="drop-shadow(0 0 6px ' + L.color + ')"' : '') + '/>';
-      const iconCol = locked ? 'rgba(255,255,255,.25)' : L.color;
-      s += nodeIcon(key, i).replace(/IC/g, iconCol);
+      s += '<g opacity="' + (locked ? .35 : 1) + '">' + nodeIcon(key, i, bought) + '</g>';
       const bt = (i + 1) + '/' + L.nodes.length;
       s += '<rect x="' + (x - 24) + '" y="' + (y + 28) + '" width="48" height="20" rx="10" fill="#000" opacity=".85" stroke="' +
         (locked ? 'rgba(255,255,255,.16)' : L.color) + '" stroke-width="1.5"/>';
@@ -1332,7 +1395,7 @@ function renderTreeInfo() {
   else status = '<span style="color:var(--muted)">Сначала купи предыдущий уровень</span>';
   box.innerHTML =
     '<span style="width:44px;height:44px;border-radius:50%;border:3px solid ' + L.color + ';display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px">' +
-    '<svg viewBox="-16 -16 32 32" width="34" height="34">' + nodeIcon(key, idx).replace(/IC/g, L.color) + '</svg></span>' +
+    '<svg viewBox="' + (key === 'income' ? '-26 -26 52 52' : '-17 -17 34 34') + '" width="36" height="36">' + nodeIcon(key, idx, bought) + '</svg></span>' +
     '<span class="ti"><b style="color:' + L.color + '">' + t.name + '</b> · узел ' + (idx + 1) + '/' + t.max +
     '<small>' + t.effect(idx + 1) + '</small><small>Статус: ' + status + '</small></span>' +
     (next ? '<button class="btn small buy" id="treeBuy" ' + (state.jelly >= cost ? '' : 'disabled') + '>Купить</button>' : '');
