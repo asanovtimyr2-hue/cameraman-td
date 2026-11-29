@@ -67,6 +67,9 @@
   header {
     display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
     max-width: 1180px; margin: 0 auto 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04));
+    border: 1px solid var(--line); border-radius: 18px; padding: 12px 18px;
+    backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0,0,0,.35);
   }
   .logo { display: flex; align-items: center; gap: 12px; margin-right: auto; }
   .logo h1 {
@@ -75,12 +78,20 @@
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .chip {
-    background: var(--panel); border: 1px solid var(--line);
+    background: rgba(0,0,0,.25); border: 1px solid var(--line);
     border-radius: 12px; padding: 8px 14px; font-size: 14px; min-width: 130px;
+    transition: .15s;
   }
-  .chip .lbl { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .chip:hover { border-color: rgba(255,255,255,.25); transform: translateY(-1px); }
+  .chip .lbl { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
   .chip .val { font-size: 17px; font-weight: 700; }
-  .chip .val.jelly { color: #ffd166; }
+  .chip .val.jelly { color: #ffd166; text-shadow: 0 0 12px rgba(255,209,102,.35); }
+  .chip .ico { font-size: 13px; }
+
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: rgba(0,0,0,.25); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.3); }
 
   main { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr 380px; gap: 14px; }
   @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
@@ -90,21 +101,53 @@
     border-radius: 18px; padding: 16px; backdrop-filter: blur(6px);
     overflow: hidden;
   }
-  .panel h2 { font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+  .panel h2 {
+    font-size: 15px; color: var(--text); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel h2::before { content: ''; width: 4px; height: 16px; border-radius: 3px; background: linear-gradient(180deg, var(--accent), var(--accent2)); }
+  .panel h2 .sub-lbl { font-size: 11px; color: var(--muted); letter-spacing: .5px; text-transform: none; margin-left: auto; }
 
   /* Crates */
   .crates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   @media (max-width: 700px) { .crates { grid-template-columns: repeat(2, 1fr); } }
   .crate {
-    background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
-    padding: 10px 8px; text-align: center; cursor: pointer; transition: .15s;
+    background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+    border: 2px solid var(--line); border-radius: 16px;
+    padding: 12px 8px 10px; text-align: center; cursor: pointer; transition: .18s;
+    position: relative; overflow: hidden;
   }
-  .crate:hover { transform: translateY(-2px); background: var(--panel2); }
-  .crate.locked { opacity: .45; cursor: not-allowed; }
+  .crate::after { content: ''; position: absolute; inset: 0; border-radius: 14px; opacity: 0; transition: .18s; pointer-events: none; }
+  .crate:hover { transform: translateY(-4px); border-color: rgba(255,255,255,.35); box-shadow: 0 12px 28px rgba(0,0,0,.4); }
+  .crate:hover::after { opacity: 1; background: radial-gradient(120px 60px at 50% 0%, rgba(255,255,255,.12), transparent); }
+  .crate.locked { opacity: .5; cursor: not-allowed; filter: saturate(.4); }
+  .crate.locked:hover { transform: none; box-shadow: none; border-color: var(--line); }
+  .crate.tier-epic { border-color: rgba(176,107,255,.55); }
+  .crate.tier-legendary { border-color: rgba(255,179,71,.6); }
+  .crate.tier-mythic { border-color: rgba(255,93,108,.65); box-shadow: 0 0 18px rgba(255,93,108,.18); }
+  .crate .cwrap { display: flex; justify-content: center; }
   .crate .cname { font-size: 13px; font-weight: 600; margin-top: 4px; }
-  .crate .ccost { font-size: 13px; color: #ffd166; font-weight: 700; }
-  .crate .cchance { font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
-  .pick-hint { color: var(--muted); font-size: 14px; text-align: center; padding: 26px 0; }
+  .crate .ccost {
+    display: inline-block; font-size: 12px; color: #1b1030; font-weight: 700;
+    background: linear-gradient(135deg, #ffd166, #ffb347); border-radius: 8px; padding: 2px 10px; margin-top: 6px;
+  }
+  .crate .ccost.free { background: linear-gradient(135deg, #6ee7a0, #38bdf8); }
+  .crate .cchance { font-size: 10px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .cdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 1.5px; vertical-align: middle; }
+  .pick-hint {
+    color: var(--muted); font-size: 14px; text-align: center; padding: 14px 0 6px;
+    border-top: 1px dashed var(--line); margin-top: 12px;
+  }
+
+  /* Последние дропы */
+  .recent-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 12px 0 8px; display: flex; align-items: center; gap: 8px; }
+  .recent-row { display: flex; gap: 8px; flex-wrap: wrap; min-height: 46px; }
+  .rdrop {
+    width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.3); border: 2px solid var(--line); transition: .15s;
+  }
+  .rdrop:hover { transform: translateY(-2px) scale(1.06); }
+  .recent-empty { color: var(--muted); font-size: 12.5px; align-self: center; padding: 10px 0; }
 
   /* Reel */
   .reel-wrap { position: relative; margin: 14px 0 6px; }
@@ -187,17 +230,22 @@
   .sweet-line .sc { font-weight: 700; }
 
   /* Tabs */
-  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-  .tab {
-    padding: 8px 14px; border-radius: 10px; font-size: 13px; cursor: pointer;
-    background: transparent; border: 1px solid var(--line); color: var(--muted); font-family: inherit;
+  .tabs {
+    display: flex; gap: 4px; margin-bottom: 14px; flex-wrap: wrap;
+    background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 12px; padding: 4px;
   }
-  .tab.on { background: var(--panel2); color: var(--text); border-color: var(--accent); }
+  .tab {
+    padding: 8px 13px; border-radius: 9px; font-size: 13px; cursor: pointer; flex: 1;
+    background: transparent; border: none; color: var(--muted); font-family: inherit; transition: .15s; white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.on { background: linear-gradient(135deg, rgba(255,95,162,.28), rgba(255,179,71,.18)); color: var(--text); box-shadow: inset 0 0 0 1px rgba(255,95,162,.5); }
   .tabbody { display: none; }
   .tabbody.on { display: block; }
 
   /* Inventory */
-  .inv { display: flex; flex-direction: column; gap: 6px; max-height: 430px; overflow-y: auto; padding-right: 4px; }
+  .inv { display: flex; flex-direction: column; gap: 6px; max-height: 430px; overflow-y: auto; padding-right: 4px; min-height: 120px; }
+  .inv-empty { color: var(--muted); text-align: center; padding: 18px 0; font-size: 13.5px; display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: .85; }
   .inv-row {
     display: flex; align-items: center; gap: 10px; background: var(--panel);
     border: 1px solid var(--line); border-left-width: 4px; border-radius: 12px; padding: 6px 10px;
@@ -205,15 +253,18 @@
   .inv-row .nm { flex: 1; }
   .inv-row .nm b { display: block; font-size: 14px; }
   .inv-row .nm span { font-size: 12px; color: var(--muted); }
-  .inv-empty { color: var(--muted); text-align: center; padding: 26px 0; font-size: 14px; }
-  .inv-total { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--muted); font-size: 13px; }
+  .inv-total {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--muted); font-size: 13px;
+    border-top: 1px solid var(--line); padding-top: 10px;
+  }
 
   /* Business & tree */
   .biz { display: flex; flex-direction: column; gap: 10px; }
   .biz-row {
-    display: flex; align-items: center; gap: 12px; background: var(--panel);
-    border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
+    display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,.22);
+    border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; transition: .15s;
   }
+  .biz-row:hover { border-color: rgba(255,255,255,.25); }
   .biz-row .info { flex: 1; }
   .biz-row .info b { font-size: 15px; }
   .biz-row .info .lv { color: var(--accent2); font-size: 13px; margin-left: 6px; }
@@ -227,15 +278,21 @@
   @keyframes pulse { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .45; } }
   .tnode.locked { cursor: not-allowed; }
   .tnode-info {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+    border: 1px solid var(--line); border-radius: 14px;
     padding: 12px 14px; margin-top: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    box-shadow: 0 6px 18px rgba(0,0,0,.25); min-height: 68px;
   }
   .tnode-info .ti { flex: 1; min-width: 220px; }
   .tnode-info b { font-size: 15px; }
   .tnode-info small { display: block; color: var(--muted); margin-top: 2px; }
 
   .statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .statcard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .statcard {
+    background: rgba(0,0,0,.22); border: 1px solid var(--line); border-radius: 12px; padding: 12px; transition: .15s;
+  }
+  .statcard:hover { border-color: rgba(255,255,255,.25); }
+  .statcard .val.artval { display: flex; align-items: center; gap: 8px; font-size: 15px; }
   .statcard .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
   .statcard .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
 
@@ -244,7 +301,7 @@
   .log-row .t { color: var(--muted); font-size: 11px; }
   .log-empty { color: var(--muted); text-align: center; padding: 20px 0; }
 
-  .footer-note { max-width: 1180px; margin: 14px auto 0; text-align: center; color: var(--muted); font-size: 12px; }
+  .footer-note { max-width: 1180px; margin: 16px auto 0; text-align: center; color: var(--muted); font-size: 12px; opacity: .8; }
   .footer-note button { background: none; border: none; color: #ff8f8f; cursor: pointer; text-decoration: underline; font-size: 12px; font-family: inherit; }
 
   /* Result popup */
@@ -286,6 +343,8 @@
     <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9fb3c8"/><stop offset="100%" stop-color="#5b7186"/></linearGradient>
     <linearGradient id="gJellyBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#2563eb"/></linearGradient>
     <linearGradient id="gWrap" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7c6cf0"/><stop offset="100%" stop-color="#312e81"/></linearGradient>
+    <radialGradient id="gJellyGreen" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#b7f7c8"/><stop offset="55%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/></radialGradient>
+    <radialGradient id="gOrange" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#ffd8a8"/><stop offset="55%" stop-color="#ff922b"/><stop offset="100%" stop-color="#d9640a"/></radialGradient>
   </defs>
 </svg>
 
@@ -317,17 +376,19 @@
     <span id="logoArt"></span>
     <h1>Jelly Sweet Tycoon</h1>
   </div>
-  <div class="chip"><span class="lbl">Желейки</span><span class="val jelly" id="uiJelly">0</span></div>
-  <div class="chip"><span class="lbl">Доход</span><span class="val" id="uiIncome">0 /сек</span></div>
-  <div class="chip"><span class="lbl">Удача</span><span class="val" id="uiLuck">0</span></div>
-  <div class="chip"><span class="lbl">Круток за раз</span><span class="val" id="uiMulti">1</span></div>
+  <div class="chip"><span class="lbl"><span class="ico">🍬</span>Желейки</span><span class="val jelly" id="uiJelly">0</span></div>
+  <div class="chip"><span class="lbl"><span class="ico">📈</span>Доход</span><span class="val" id="uiIncome">0 /сек</span></div>
+  <div class="chip"><span class="lbl"><span class="ico">🍀</span>Удача</span><span class="val" id="uiLuck">0</span></div>
+  <div class="chip"><span class="lbl"><span class="ico">🎲</span>Круток за раз</span><span class="val" id="uiMulti">1</span></div>
 </header>
 
 <main>
   <section class="panel">
-    <h2>Крейты</h2>
+    <h2>Крейты <span class="sub-lbl">нажми, чтобы открыть</span></h2>
     <div class="crates" id="crateList"></div>
     <div class="pick-hint" id="pickHint">Нажми на крейт, чтобы открыть его</div>
+    <div class="recent-title">Последние дропы</div>
+    <div class="recent-row" id="recentDrops"></div>
   </section>
 
   <section class="panel">
@@ -1069,7 +1130,7 @@ function startRoll() {
 
     showDrop(winners, best);
     winSound(best.rarity);
-    renderInventory(); renderStats(); renderLog(); renderCrates(); renderHeader();
+    renderInventory(); renderStats(); renderLog(); renderRecent(); renderCrates(); renderHeader();
     save();
   }, { once: true });
 }
@@ -1171,6 +1232,13 @@ function renderHeader() {
   el('uiMulti').textContent = rollsPerSpin();
 }
 
+function crateTier(c) {
+  if (c.weights.mythic > 0) return 'mythic';
+  if (c.weights.legendary > 0) return 'legendary';
+  if (c.weights.epic > 0) return 'epic';
+  return '';
+}
+
 function renderCrates() {
   const list = el('crateList');
   list.innerHTML = '';
@@ -1178,20 +1246,36 @@ function renderCrates() {
     /* бесплатный крейт появляется, только когда желеек меньше стоимости самого дешёвого */
     if (c.free && state.jelly >= minCrateCost) continue;
     const seen = state.jelly >= c.unlockAt || state.stats.spent >= c.cost;
+    const tier = crateTier(c);
+    const dots = RARITY_ORDER.filter(r => c.weights[r] > 0)
+      .map(r => '<span class="cdot" style="background:' + RARITIES[r].color + '" title="' + RARITIES[r].name + '"></span>').join('');
     const div = document.createElement('div');
-    div.className = 'crate' + (seen ? '' : ' locked');
+    div.className = 'crate' + (seen ? '' : ' locked') + (tier ? ' tier-' + tier : '');
+    div.title = seen ? c.name : 'Секретный крейт';
     div.innerHTML =
-      '<div style="width:64px;height:64px;margin:0 auto">' + (seen ? ART[c.id] : ART.kulek) + '</div>' +
+      '<div class="cwrap"><div style="width:76px;height:76px">' + (seen ? ART[c.id] : ART.kulek) + '</div></div>' +
       '<div class="cname">' + (seen ? c.name : 'Секретный крейт') + '</div>' +
-      '<div class="ccost">' + (c.cost > 0 ? fmt(c.cost) + ' желеек' : 'Бесплатно') + '</div>' +
-      '<div class="cchance">' + (c.free
-        ? 'Выручайка: доступен, когда желеек меньше ' + fmt(minCrateCost) + ' (перезарядка ' + Math.round(c.cooldown / 1000) + ' сек)'
+      '<div class="ccost' + (c.free ? ' free' : '') + '">' + (c.cost > 0 ? fmt(c.cost) + ' ж' : 'Бесплатно') + '</div>' +
+      '<div class="cchance">' + dots + '<br>' + (c.free
+        ? 'Выручайка · перезарядка ' + Math.round(c.cooldown / 1000) + ' сек'
         : (seen ? 'Нажми, чтобы открыть' : 'Откроется от ' + fmt(c.unlockAt) + ' желеек')) + '</div>';
     if (seen) {
       div.addEventListener('click', () => openCrate(c.id));
     }
     list.appendChild(div);
   }
+}
+
+function renderRecent() {
+  const box = el('recentDrops');
+  if (!state.log.length) { box.innerHTML = '<div class="recent-empty">Здесь появятся последние выбитые вкусняшки</div>'; return; }
+  box.innerHTML = state.log.map(item => {
+    const s = sweetById(item.id);
+    if (!s) return '';
+    const r = RARITIES[s.rarity];
+    return '<div class="rdrop" title="' + s.name + ' · ' + r.name + '" style="border-color:' + r.color + ';box-shadow:0 0 10px ' + r.color + '44">' +
+      ART[s.id].replace('<svg ', '<svg width="36" height="36" ') + '</div>';
+  }).join('');
 }
 
 function renderInventory() {
@@ -1222,7 +1306,7 @@ function renderInventory() {
     row.querySelector('[data-sell]').addEventListener('click', () => sellOne(id));
     list.appendChild(row);
   }
-  if (!ids.length) list.innerHTML = '<div class="inv-empty">Крутите крейты, чтобы выбить вкушняшки!</div>';
+  if (!ids.length) list.innerHTML = '<div class="inv-empty">' + ART.lolli.replace('<svg ', '<svg width="52" height="52" ') + 'Крутите крейты, чтобы выбить вкушняшки!</div>';
   el('invCount').textContent = ids.length ? (count + ' шт · на ' + fmtPrice(total) + ' желеек') : 'Пусто';
 }
 
@@ -1345,8 +1429,14 @@ let selNode = { key: 'luck', idx: 0 };
 function renderTree() {
   const svg = el('treeSvg');
   let s = '';
+  /* фон и земля */
+  s += '<defs><radialGradient id="treeGlow" cx="50%" cy="100%" r="75%"><stop offset="0%" stop-color="rgba(255,95,162,.14)"/><stop offset="100%" stop-color="rgba(255,95,162,0)"/></radialGradient></defs>';
+  s += '<rect width="1000" height="620" fill="url(#treeGlow)"/>';
+  s += '<ellipse cx="500" cy="600" rx="240" ry="18" fill="#000" opacity=".3"/>';
+  s += '<path d="M0 600 Q250 588 500 600 T1000 600 V620 H0 Z" fill="rgba(110,231,160,.07)"/>';
   /* ствол */
   s += '<path d="M500 600 L500 530" stroke="#8f6642" stroke-width="16" fill="none" stroke-linecap="round"/>';
+  s += '<path d="M493 560 Q500 570 507 560" stroke="#7a5535" stroke-width="2.5" fill="none" opacity=".7"/>';
   for (const key of Object.keys(TREE_LAYOUT)) {
     const L = TREE_LAYOUT[key];
     const lvl = state.tree[key];
@@ -1435,7 +1525,7 @@ function renderLog() {
 }
 
 function renderAll() {
-  renderHeader(); renderCrates(); renderInventory(); renderBusiness(); renderTree(); renderStats(); renderLog();
+  renderHeader(); renderCrates(); renderInventory(); renderBusiness(); renderTree(); renderStats(); renderLog(); renderRecent();
 }
 
 /* ================= ИГРОВОЙ ЦИКЛ ================= */
