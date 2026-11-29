@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ru">
 <head>
@@ -44,7 +43,11 @@
     background: radial-gradient(1200px 700px at 50% 0%, #43206f 0%, #170c2b 60%), #170c2b;
   }
   .float-sweet { position: absolute; opacity: .4; animation: floaty 7s ease-in-out infinite; }
+  .float-sweet.blurme { filter: blur(2px); opacity: .2; }
   @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-20px) rotate(3deg); } }
+  #menu::before, #menu::after { content: ''; position: absolute; border-radius: 50%; filter: blur(70px); z-index: 0; }
+  #menu::before { width: 460px; height: 460px; background: rgba(255,95,162,.16); top: -140px; left: -120px; }
+  #menu::after { width: 560px; height: 560px; background: rgba(255,179,71,.12); bottom: -180px; right: -140px; }
   .menu-box { text-align: center; z-index: 2; max-width: 560px; padding: 20px; }
   .menu-box h1 {
     font-size: 44px; letter-spacing: 1px; margin-top: 8px;
@@ -215,24 +218,21 @@
   .biz-row .info b { font-size: 15px; }
   .biz-row .info .lv { color: var(--accent2); font-size: 13px; margin-left: 6px; }
   .biz-row .info div { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .tree { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-  .branch { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
-  .branch h3 { font-size: 14px; margin-bottom: 8px; color: var(--accent2); }
-  .node {
-    border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 6px;
-    display: flex; align-items: center; gap: 8px; font-size: 12.5px;
+  .tree-wrap { overflow-x: auto; padding-bottom: 6px; }
+  #treeSvg { min-width: 900px; width: 100%; display: block; }
+  .tnode { cursor: pointer; }
+  .tnode.sel .ring { stroke-width: 6; }
+  .tnode circle.ring { transition: .15s; }
+  .tnode.next circle.ring { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .45; } }
+  .tnode.locked { cursor: not-allowed; }
+  .tnode-info {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 14px; margin-top: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
   }
-  .node .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: 0 0 10px; }
-  .node.bought .dot { background: #6ee7a0; box-shadow: 0 0 8px rgba(110,231,160,.7); }
-  .node .ninfo { flex: 1; }
-  .node .ninfo small { display: block; color: var(--muted); font-size: 11px; }
-  .node button {
-    background: var(--panel2); border: 1px solid var(--line); color: var(--text);
-    border-radius: 8px; padding: 5px 10px; cursor: pointer; font-family: inherit; font-size: 12px;
-  }
-  .node button:not(:disabled):hover { border-color: #6ee7a0; }
-  .node button:disabled { opacity: .4; cursor: not-allowed; }
-  .node.max button { visibility: hidden; }
+  .tnode-info .ti { flex: 1; min-width: 220px; }
+  .tnode-info b { font-size: 15px; }
+  .tnode-info small { display: block; color: var(--muted); margin-top: 2px; }
 
   .statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .statcard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
@@ -348,8 +348,9 @@
     </div>
 
     <div class="tabbody" id="tab-tree">
-      <div class="tree" id="treeList"></div>
-      <p style="color:var(--muted);font-size:12px;margin-top:10px">Каждая ветка прокачивается независимо. Максимум круток за один спин — 3.</p>
+      <div class="tree-wrap"><svg id="treeSvg" viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="tnode-info" id="treeInfo"></div>
+      <p style="color:var(--muted);font-size:12px;margin-top:10px">Кликай по узлам дерева, чтобы купить уровень. Ветки прокачиваются независимо, максимум круток за спин — 3.</p>
     </div>
 
     <div class="tabbody" id="tab-biz">
@@ -1224,41 +1225,96 @@ function renderBusiness() {
   }
 }
 
+/* --- Визуальное дерево прокачки (как в мобильных играх) --- */
+
+const TREE_LAYOUT = {
+  luck:   { color: '#6ee7a0', label: 'Удача',        nodes: [[360, 460], [290, 400], [230, 335], [185, 265], [155, 195]] },
+  speed:  { color: '#ffd166', label: 'Скорость',     nodes: [[500, 410], [475, 300], [510, 190]] },
+  income: { color: '#ff5d6c', label: 'Бизнес',       nodes: [[640, 460], [710, 400], [770, 335], [815, 265], [845, 195]] },
+  multi:  { color: '#b06bff', label: 'Мультикрутка', nodes: [[760, 540], [880, 500]] }
+};
+
+function branchPath(key) {
+  const pts = TREE_LAYOUT[key].nodes;
+  return 'M500 530 L' + pts.map(p => p[0] + ' ' + p[1]).join(' L');
+}
+
+function nodeIcon(key, idx) {
+  if (key === 'luck') return '<g fill="IC"><circle cx="-5" cy="-5" r="5.5"/><circle cx="5" cy="-5" r="5.5"/><circle cx="-5" cy="5" r="5.5"/><circle cx="5" cy="5" r="5.5"/><rect x="-1.6" y="4" width="3.2" height="10" rx="1.6" transform="rotate(25 0 9)"/></g>';
+  if (key === 'speed') return '<polygon points="4,-13 -8,2 -1,2 -4,13 9,-3 1,-3" fill="IC"/>';
+  if (key === 'income') return '<g><circle r="10" fill="none" stroke="IC" stroke-width="3"/><circle r="4" fill="IC"/></g>';
+  return '<text y="6" text-anchor="middle" font-size="15" font-weight="bold" fill="IC" font-family="sans-serif">×' + (idx + 2) + '</text>';
+}
+
+let selNode = { key: 'luck', idx: 0 };
+
 function renderTree() {
-  const list = el('treeList');
-  list.innerHTML = '';
-  for (const key of Object.keys(TREE)) {
-    const t = TREE[key];
+  const svg = el('treeSvg');
+  let s = '';
+  /* ствол */
+  s += '<path d="M500 600 L500 530" stroke="#8f6642" stroke-width="16" fill="none" stroke-linecap="round"/>';
+  for (const key of Object.keys(TREE_LAYOUT)) {
+    const L = TREE_LAYOUT[key];
     const lvl = state.tree[key];
-    const col = document.createElement('div');
-    col.className = 'branch';
-    let nodes = '';
-    for (let i = 0; i < t.max; i++) {
-      const bought = i < lvl;
-      const next = i === lvl;
-      const cost = Math.floor(t.baseCost * Math.pow(t.costMult, i));
-      nodes += '<div class="node' + (bought ? ' bought' : '') + (i === t.max - 1 ? ' max' : '') + '">' +
-        '<span class="dot"></span>' +
-        '<span class="ninfo">Уровень ' + (i + 1) + '<small>' + t.effect(i + 1) + '</small></span>' +
-        (next ? '<button data-buy="' + key + '" ' + (state.jelly >= cost ? '' : 'disabled') + '>' + fmt(cost) + '</button>' : '') +
-        '</div>';
+    s += '<path d="' + branchPath(key) + '" stroke="' + L.color + '" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="' + (lvl > 0 ? .9 : .35) + '"/>';
+    for (let i = 0; i < L.nodes.length; i++) {
+      const x = L.nodes[i][0], y = L.nodes[i][1];
+      const bought = i < lvl, next = i === lvl, locked = i > lvl;
+      const isSel = selNode.key === key && selNode.idx === i;
+      s += '<g class="tnode' + (next ? ' next' : '') + (locked ? ' locked' : '') + (isSel ? ' sel' : '') + '" data-key="' + key + '" data-idx="' + i + '">';
+      s += '<circle class="ring" cx="' + x + '" cy="' + y + '" r="24" fill="' + (bought ? 'rgba(0,0,0,.55)' : '#150b28') +
+        '" stroke="' + (locked ? 'rgba(255,255,255,.16)' : L.color) + '" stroke-width="' + (bought || next ? 4 : 2.5) + '"' +
+        (bought ? ' filter="drop-shadow(0 0 6px ' + L.color + ')"' : '') + '/>';
+      const iconCol = locked ? 'rgba(255,255,255,.25)' : L.color;
+      s += nodeIcon(key, i).replace(/IC/g, iconCol);
+      const bt = (i + 1) + '/' + L.nodes.length;
+      s += '<rect x="' + (x - 24) + '" y="' + (y + 28) + '" width="48" height="20" rx="10" fill="#000" opacity=".85" stroke="' +
+        (locked ? 'rgba(255,255,255,.16)' : L.color) + '" stroke-width="1.5"/>';
+      s += '<text x="' + x + '" y="' + (y + 42) + '" text-anchor="middle" font-size="11" font-weight="bold" fill="' +
+        (locked ? 'rgba(255,255,255,.3)' : (bought ? L.color : '#fff')) + '" font-family="sans-serif">' + bt + '</text>';
+      s += '</g>';
     }
-    col.innerHTML = '<h3>' + t.name + ' · ур. ' + lvl + '/' + t.max + '</h3>' +
-      '<small style="color:var(--muted)">Сейчас: ' + t.effect(lvl) + '</small>' + nodes;
-    list.appendChild(col);
+    const last = L.nodes[L.nodes.length - 1];
+    const lx = key === 'luck' ? last[0] - 8 : key === 'multi' ? last[0] + 28 : last[0] + 6;
+    s += '<text x="' + lx + '" y="' + (last[1] - 44) + '" text-anchor="middle" font-size="15" font-weight="bold" letter-spacing="2" fill="' + L.color + '" font-family="sans-serif">' + L.label.toUpperCase() + '</text>';
+    s += '<text x="' + lx + '" y="' + (last[1] - 24) + '" text-anchor="middle" font-size="17" font-weight="bold" fill="' + L.color + '" font-family="sans-serif">' + lvl + '</text>';
   }
-  list.querySelectorAll('[data-buy]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const key = btn.dataset.buy;
-      const cost = tCost(key);
-      if (state.jelly < cost || state.tree[key] >= TREE[key].max) return;
-      state.jelly -= cost;
-      state.tree[key]++;
-      tickSound(1100, 0.06);
-      renderHeader(); renderTree(); renderBusiness(); updateRollUI();
-      save();
-      toast('Улучшено! ' + TREE[key].name + ': ур. ' + state.tree[key]);
+  svg.innerHTML = s;
+  svg.querySelectorAll('.tnode').forEach(n => {
+    n.addEventListener('click', () => {
+      selNode = { key: n.dataset.key, idx: +n.dataset.idx };
+      renderTree();
     });
+  });
+  renderTreeInfo();
+}
+
+function renderTreeInfo() {
+  const key = selNode.key, idx = selNode.idx;
+  const t = TREE[key], L = TREE_LAYOUT[key];
+  const lvl = state.tree[key];
+  const bought = idx < lvl, next = idx === lvl;
+  const cost = Math.floor(t.baseCost * Math.pow(t.costMult, idx));
+  const box = el('treeInfo');
+  let status;
+  if (bought) status = '<span style="color:#6ee7a0">Куплено</span>';
+  else if (next) status = 'Следующий уровень · цена: <b style="color:#ffd166">' + fmt(cost) + ' желеек</b>';
+  else status = '<span style="color:var(--muted)">Сначала купи предыдущий уровень</span>';
+  box.innerHTML =
+    '<span style="width:44px;height:44px;border-radius:50%;border:3px solid ' + L.color + ';display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px">' +
+    '<svg viewBox="-16 -16 32 32" width="34" height="34">' + nodeIcon(key, idx).replace(/IC/g, L.color) + '</svg></span>' +
+    '<span class="ti"><b style="color:' + L.color + '">' + t.name + '</b> · узел ' + (idx + 1) + '/' + t.max +
+    '<small>' + t.effect(idx + 1) + '</small><small>Статус: ' + status + '</small></span>' +
+    (next ? '<button class="btn small buy" id="treeBuy" ' + (state.jelly >= cost ? '' : 'disabled') + '>Купить</button>' : '');
+  const b = el('treeBuy');
+  if (b) b.addEventListener('click', () => {
+    if (state.jelly < cost || state.tree[key] >= t.max) return;
+    state.jelly -= cost;
+    state.tree[key]++;
+    tickSound(1100, 0.06);
+    renderHeader(); renderTree(); renderBusiness(); updateRollUI();
+    save();
+    toast(TREE[key].name + ': уровень ' + state.tree[key] + '!');
   });
 }
 
@@ -1345,14 +1401,21 @@ function initMenu() {
 
   /* парящие сладости на фоне меню */
   const floats = el('menuFloats');
-  const ids = ['donut', 'lolli', 'cupcake', 'macaron', 'star', 'goldcar', 'gum', 'cake'];
+  const items = [
+    ['donut', 6, 10, 90, 0, false], ['lolli', 14, 62, 70, 1.2, false], ['cupcake', 22, 26, 80, 2.1, false],
+    ['macaron', 8, 84, 64, 0.6, true], ['star', 88, 12, 96, 1.7, false], ['goldcar', 80, 70, 76, 0.3, false],
+    ['gum', 30, 8, 56, 2.6, true], ['cake', 70, 88, 84, 1.1, false], ['grail', 92, 44, 72, 2.3, true],
+    ['case', 40, 78, 88, 0.9, false], ['gold', 58, 6, 92, 1.5, false], ['rainbow', 94, 80, 90, 2.8, true],
+    ['kiosk', 46, 90, 78, 1.9, true], ['space', 4, 34, 86, 0.4, false], ['myth', 64, 24, 82, 1.4, true],
+    ['shake', 36, 44, 52, 2.4, true], ['egg', 74, 40, 58, 0.7, true], ['wafer', 18, 46, 54, 1.8, true],
+    ['box', 52, 62, 60, 2.9, true], ['praline', 26, 66, 50, 1.0, true], ['worm', 60, 70, 56, 0.5, true],
+    ['medovik', 84, 28, 62, 2.0, true], ['rainbowcake', 10, 20, 58, 2.5, true], ['bar', 96, 62, 54, 1.3, true]
+  ];
   let html = '';
-  const spots = [[6, 12], [12, 68], [22, 30], [84, 14], [88, 64], [76, 78], [92, 40], [4, 44]];
-  ids.forEach((id, i) => {
-    const size = 60 + (i % 3) * 22;
-    html += '<span class="float-sweet" style="left:' + spots[i][0] + '%;top:' + spots[i][1] +
-      '%;animation-delay:' + (i * 0.8) + 's">' +
-      ART[id].replace('<svg ', '<svg width="' + size + '" height="' + size + '" ') + '</span>';
+  items.forEach(it => {
+    html += '<span class="float-sweet' + (it[5] ? ' blurme' : '') + '" style="left:' + it[1] + '%;top:' + it[2] +
+      '%;animation-delay:' + it[4] + 's">' +
+      ART[it[0]].replace('<svg ', '<svg width="' + it[3] + '" height="' + it[3] + '" ') + '</span>';
   });
   floats.innerHTML = html;
   el('menuArt').innerHTML = ART.cake.replace('<svg ', '<svg width="120" height="120" ');
