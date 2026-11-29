@@ -87,6 +87,11 @@
   .chip .val { font-size: 17px; font-weight: 700; }
   .chip .val.jelly { color: #ffd166; text-shadow: 0 0 12px rgba(255,209,102,.35); }
   .chip .ico { font-size: 13px; }
+  .music-chip {
+    cursor: pointer; font-family: inherit; color: var(--text); font-size: 18px;
+    min-width: 0; padding: 8px 12px; line-height: 1;
+  }
+  .music-chip.off { opacity: .45; }
 
   ::-webkit-scrollbar { width: 9px; height: 9px; }
   ::-webkit-scrollbar-track { background: rgba(0,0,0,.25); border-radius: 8px; }
@@ -376,6 +381,7 @@
     <span id="logoArt"></span>
     <h1>Jelly Sweet Tycoon</h1>
   </div>
+  <button id="musicBtn" class="chip music-chip" title="Музыка вкл/выкл">🎵</button>
   <div class="chip"><span class="lbl"><span class="ico">🍬</span>Желейки</span><span class="val jelly" id="uiJelly">0</span></div>
   <div class="chip"><span class="lbl"><span class="ico">📈</span>Доход</span><span class="val" id="uiIncome">0 /сек</span></div>
   <div class="chip"><span class="lbl"><span class="ico">🍀</span>Удача</span><span class="val" id="uiLuck">0</span></div>
@@ -854,7 +860,18 @@ const ART = {
     '<rect x="54" y="58" width="12" height="12" rx="2" fill="#ffd166"/>' +
     '<rect x="70" y="58" width="12" height="12" rx="2" fill="#ffd166"/>' +
     '<rect x="36" y="76" width="16" height="6" rx="1" fill="#6ee7a0"/>' +
-    gloss(38, 54, 8, 3) + '</svg>'
+    gloss(38, 54, 8, 3) + '</svg>',
+
+  free: '<svg ' + V + '>' + shadow(50, 24) +
+    '<path d="M28 30 H72 L66 84 Q50 88 34 84 Z" fill="url(#gBag)"/>' +
+    '<path d="M28 30 L34 24 H66 L72 30 Z" fill="#a87c50"/>' +
+    '<rect x="46" y="24" width="8" height="58" fill="#6ee7a0" opacity=".9"/>' +
+    '<path d="M50 26 C41 12 28 20 37 27 Z" fill="#6ee7a0"/>' +
+    '<path d="M50 26 C59 12 72 20 63 27 Z" fill="#6ee7a0"/>' +
+    '<rect x="40" y="44" width="20" height="14" rx="3" fill="#f3e2c7"/>' +
+    '<path d="M44 50 H56" stroke="#8f6642" stroke-width="2"/>' +
+    '<text x="64" y="82" font-size="14" font-weight="bold" fill="#6ee7a0" font-family="sans-serif" transform="rotate(14 64 82)">0</text>' +
+    gloss(38, 40, 6, 10, -18) + '</svg>'
 };
 
 /* ================= СОСТОЯНИЕ ================= */
@@ -870,6 +887,7 @@ const defaultState = () => ({
   pity: {},
   log: [],
   autoroll: false,
+  music: true,
   freeAt: 0,
   lastSeen: Date.now()
 });
@@ -1162,7 +1180,7 @@ function openCrate(id) {
   if (!c) return;
   openCrateId = id;
 
-  el('modalArt').innerHTML = ART[c.id].replace('<svg ', '<svg width="110" height="110" ');
+  el('modalArt').innerHTML = (ART[c.id] || ART.kulek).replace('<svg ', '<svg width="110" height="110" ');
   el('modalName').textContent = c.name;
   el('modalCost').textContent = c.cost > 0
     ? fmt(c.cost) + ' желеек за крутку'
@@ -1253,7 +1271,7 @@ function renderCrates() {
     div.className = 'crate' + (seen ? '' : ' locked') + (tier ? ' tier-' + tier : '');
     div.title = seen ? c.name : 'Секретный крейт';
     div.innerHTML =
-      '<div class="cwrap"><div style="width:76px;height:76px">' + (seen ? ART[c.id] : ART.kulek) + '</div></div>' +
+      '<div class="cwrap"><div style="width:76px;height:76px">' + (seen ? (ART[c.id] || ART.kulek) : ART.kulek) + '</div></div>' +
       '<div class="cname">' + (seen ? c.name : 'Секретный крейт') + '</div>' +
       '<div class="ccost' + (c.free ? ' free' : '') + '">' + (c.cost > 0 ? fmt(c.cost) + ' ж' : 'Бесплатно') + '</div>' +
       '<div class="cchance">' + dots + '<br>' + (c.free
@@ -1561,6 +1579,68 @@ function offlineIncome() {
   }
 }
 
+/* ================= МУЗЫКА ================= */
+
+let musicTimer = null, musicCtx = null, musicStep = 0;
+const MUSIC_CHORDS = [
+  [261.63, 329.63, 392.00],
+  [196.00, 246.94, 392.00],
+  [220.00, 261.63, 329.63],
+  [174.61, 220.00, 261.63]
+];
+const MUSIC_BASS = [65.41, 49.00, 55.00, 43.65];
+const MUSIC_SEQ = [0, 1, 2, 1, 0, 2, 1, 2];
+
+function musicNote(freq, dur, type, vol, when) {
+  try {
+    const t = musicCtx.currentTime + (when || 0);
+    const o = musicCtx.createOscillator(), g = musicCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(musicCtx.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) {}
+}
+
+function musicTick() {
+  const bar = Math.floor(musicStep / 8) % MUSIC_CHORDS.length;
+  const s = musicStep % 8;
+  const chord = MUSIC_CHORDS[bar];
+  musicNote(chord[MUSIC_SEQ[s]], 0.24, 'triangle', 0.022);
+  if (s === 0 || s === 4) musicNote(MUSIC_BASS[bar], 0.42, 'sine', 0.05);
+  if (s % 4 === 2) musicNote(chord[(Math.floor(s / 2) + 1) % 3] * 2, 0.12, 'square', 0.005);
+  musicStep++;
+}
+
+function startMusic() {
+  if (musicTimer) return;
+  try {
+    if (!musicCtx) musicCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (musicCtx.state === 'suspended') musicCtx.resume();
+  } catch (e) { return; }
+  musicStep = 0;
+  musicTimer = setInterval(musicTick, 230);
+}
+
+function stopMusic() {
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+}
+
+function updateMusicBtn() {
+  const b = el('musicBtn');
+  if (!b) return;
+  b.textContent = state.music ? '🎵' : '🔇';
+  b.classList.toggle('off', !state.music);
+}
+
+function setMusic(on) {
+  state.music = on;
+  save();
+  if (on) startMusic(); else stopMusic();
+  updateMusicBtn();
+}
+
 /* ================= МЕНЮ ================= */
 
 function initMenu() {
@@ -1571,12 +1651,14 @@ function initMenu() {
   el('playBtn').addEventListener('click', () => {
     el('menu').classList.add('hide');
     offlineIncome();
+    if (state.music) startMusic();
   });
   el('newBtn').addEventListener('click', () => {
     wipeSave();
     state = defaultState();
     renderAll();
     el('menu').classList.add('hide');
+    if (state.music) startMusic();
     toast('Новая игра начата!');
   });
   el('howBtn').addEventListener('click', () => el('howto').classList.toggle('hide'));
@@ -1648,10 +1730,16 @@ document.querySelectorAll('.tab').forEach(tab => {
   });
 });
 
+el('musicBtn').addEventListener('click', () => setMusic(!state.music));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopMusic();
+  else if (state.music && el('menu').classList.contains('hide')) startMusic();
+});
 el('logoArt').innerHTML = ART.donut.replace('<svg ', '<svg width="40" height="40" ');
 load();
 initMenu();
 renderAll();
+updateMusicBtn();
 </script>
 </body>
 </html>
