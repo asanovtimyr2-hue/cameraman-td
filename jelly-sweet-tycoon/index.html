@@ -1,0 +1,1402 @@
+
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jelly Sweet Tycoon</title>
+<style>
+  :root {
+    --bg1: #1b1030;
+    --bg2: #2a1445;
+    --panel: rgba(255,255,255,.06);
+    --panel2: rgba(255,255,255,.10);
+    --line: rgba(255,255,255,.12);
+    --text: #f4eefc;
+    --muted: #b9a8d6;
+    --accent: #ff5fa2;
+    --accent2: #ffb347;
+    --c-common: #a8b3c4;
+    --c-rare: #4f9dff;
+    --c-epic: #b06bff;
+    --c-legendary: #ffb347;
+    --c-mythic: #ff5d6c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 700px at 70% -10%, #3d1d66 0%, var(--bg1) 55%), var(--bg2);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+    overflow-x: hidden;
+    user-select: none;
+  }
+  body.modal-open { overflow: hidden; }
+  #defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .hide { display: none !important; }
+
+  /* ===== Главное меню ===== */
+  #menu {
+    position: fixed; inset: 0; z-index: 100; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(1200px 700px at 50% 0%, #43206f 0%, #170c2b 60%), #170c2b;
+  }
+  .float-sweet { position: absolute; opacity: .4; animation: floaty 7s ease-in-out infinite; }
+  @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-20px) rotate(3deg); } }
+  .menu-box { text-align: center; z-index: 2; max-width: 560px; padding: 20px; }
+  .menu-box h1 {
+    font-size: 44px; letter-spacing: 1px; margin-top: 8px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .menu-box .sub { color: var(--muted); margin: 8px 0 24px; font-size: 15px; }
+  .menu-btn { display: block; width: 280px; margin: 10px auto; font-size: 17px; }
+  .linklike { background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; margin-top: 14px; font-family: inherit; }
+  .linklike:hover { color: #ff8f8f; }
+  #howto {
+    text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 18px; margin-top: 16px; font-size: 13.5px; color: var(--muted); line-height: 1.65;
+  }
+  #howto b { color: var(--text); }
+
+  header {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    max-width: 1180px; margin: 0 auto 14px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+  .logo h1 {
+    font-size: 22px; letter-spacing: .5px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .chip {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 8px 14px; font-size: 14px; min-width: 130px;
+  }
+  .chip .lbl { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .chip .val { font-size: 17px; font-weight: 700; }
+  .chip .val.jelly { color: #ffd166; }
+
+  main { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr 380px; gap: 14px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 18px; padding: 16px; backdrop-filter: blur(6px);
+    overflow: hidden;
+  }
+  .panel h2 { font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+
+  /* Crates */
+  .crates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 700px) { .crates { grid-template-columns: repeat(2, 1fr); } }
+  .crate {
+    background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
+    padding: 10px 8px; text-align: center; cursor: pointer; transition: .15s;
+  }
+  .crate:hover { transform: translateY(-2px); background: var(--panel2); }
+  .crate.locked { opacity: .45; cursor: not-allowed; }
+  .crate .cname { font-size: 13px; font-weight: 600; margin-top: 4px; }
+  .crate .ccost { font-size: 13px; color: #ffd166; font-weight: 700; }
+  .crate .cchance { font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .pick-hint { color: var(--muted); font-size: 14px; text-align: center; padding: 26px 0; }
+
+  /* Reel */
+  .reel-wrap { position: relative; margin: 14px 0 6px; }
+  .reel {
+    height: 150px; overflow: hidden; position: relative;
+    background: rgba(0,0,0,.30); border-radius: 14px; border: 1px solid var(--line);
+  }
+  .reel::before, .reel::after {
+    content: ''; position: absolute; top: 0; bottom: 0; width: 70px; z-index: 2; pointer-events: none;
+  }
+  .reel::before { left: 0; background: linear-gradient(90deg, rgba(15,8,30,.9), transparent); }
+  .reel::after { right: 0; background: linear-gradient(-90deg, rgba(15,8,30,.9), transparent); }
+  .marker {
+    position: absolute; left: 50%; top: -6px; bottom: -6px; width: 3px; z-index: 3;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+    border-radius: 2px; box-shadow: 0 0 12px rgba(255,95,162,.8);
+  }
+  #strip { position: absolute; left: 0; top: 0; height: 100%; display: flex; align-items: stretch; will-change: transform; }
+  #strip .cell {
+    flex: 0 0 110px; width: 110px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1px; padding-top: 4px;
+  }
+  #strip .cell .art { width: 88px; height: 88px; display: flex; align-items: center; justify-content: center; }
+  #strip .cell .meta { font-size: 9.5px; line-height: 1.3; color: var(--muted); text-align: center; white-space: nowrap; }
+  #strip .cell .meta .p { color: #ffd166; font-weight: 600; }
+
+  .progress { height: 8px; border-radius: 6px; background: rgba(0,0,0,.35); overflow: hidden; margin-top: 8px; border: 1px solid var(--line); }
+  #barFill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 6px; }
+
+  .rollbar { display: flex; gap: 12px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .btn {
+    border: none; border-radius: 12px; padding: 12px 22px; font-size: 16px; font-weight: 700;
+    color: #fff; cursor: pointer; transition: .15s; font-family: inherit;
+    background: linear-gradient(135deg, #ff5fa2, #ff8f5f);
+    box-shadow: 0 4px 16px rgba(255,95,162,.35);
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.small { padding: 8px 14px; font-size: 13px; }
+  .btn.ghost { background: var(--panel2); border: 1px solid var(--line); box-shadow: none; }
+  .btn.buy { background: linear-gradient(135deg, #6ee7a0, #38bdf8); box-shadow: 0 4px 16px rgba(110,231,160,.3); }
+  label.auto { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 14px; cursor: pointer; }
+  .multibadge { font-size: 12px; color: var(--accent2); font-weight: 700; }
+
+  /* Crate modal */
+  #crateModal {
+    position: fixed; inset: 0; z-index: 40; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+    background: rgba(10, 5, 24, .78);
+  }
+  #crateModal.open { display: flex; }
+  .modal-box {
+    width: 860px; max-width: 100%; max-height: 96vh; overflow-y: auto;
+    background: linear-gradient(180deg, #2c1550, #241243);
+    border: 2px solid var(--line); border-radius: 20px; padding: 18px 22px 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+  .modal-head { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+  .modal-head .big-art { width: 110px; height: 110px; flex: 0 0 110px; }
+  .modal-head .titles { flex: 1; }
+  .modal-head h3 { font-size: 22px; }
+  .modal-head .mcost { color: #ffd166; font-weight: 700; margin-top: 2px; }
+  .chance-table { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 12.5px; }
+  .close-x {
+    background: var(--panel2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 10px; width: 38px; height: 38px; font-size: 18px; cursor: pointer; flex: 0 0 38px;
+  }
+  .close-x:hover { background: rgba(255,255,255,.18); }
+  .sweets-table { margin-top: 12px; }
+  .sweets-table h4 { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .sweets-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; max-height: 200px; overflow-y: auto; padding-right: 4px; }
+  @media (max-width: 700px) { .sweets-grid { grid-template-columns: 1fr; } }
+  .sweet-line {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px;
+    border-bottom: 1px dashed var(--line); padding: 3px 0;
+  }
+  .sweet-line .sa { width: 30px; height: 30px; flex: 0 0 30px; }
+  .sweet-line .sn { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sweet-line .sc { font-weight: 700; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 14px; border-radius: 10px; font-size: 13px; cursor: pointer;
+    background: transparent; border: 1px solid var(--line); color: var(--muted); font-family: inherit;
+  }
+  .tab.on { background: var(--panel2); color: var(--text); border-color: var(--accent); }
+  .tabbody { display: none; }
+  .tabbody.on { display: block; }
+
+  /* Inventory */
+  .inv { display: flex; flex-direction: column; gap: 6px; max-height: 430px; overflow-y: auto; padding-right: 4px; }
+  .inv-row {
+    display: flex; align-items: center; gap: 10px; background: var(--panel);
+    border: 1px solid var(--line); border-left-width: 4px; border-radius: 12px; padding: 6px 10px;
+  }
+  .inv-row .nm { flex: 1; }
+  .inv-row .nm b { display: block; font-size: 14px; }
+  .inv-row .nm span { font-size: 12px; color: var(--muted); }
+  .inv-empty { color: var(--muted); text-align: center; padding: 26px 0; font-size: 14px; }
+  .inv-total { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--muted); font-size: 13px; }
+
+  /* Business & tree */
+  .biz { display: flex; flex-direction: column; gap: 10px; }
+  .biz-row {
+    display: flex; align-items: center; gap: 12px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
+  }
+  .biz-row .info { flex: 1; }
+  .biz-row .info b { font-size: 15px; }
+  .biz-row .info .lv { color: var(--accent2); font-size: 13px; margin-left: 6px; }
+  .biz-row .info div { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .tree { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .branch { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .branch h3 { font-size: 14px; margin-bottom: 8px; color: var(--accent2); }
+  .node {
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 6px;
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px;
+  }
+  .node .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: 0 0 10px; }
+  .node.bought .dot { background: #6ee7a0; box-shadow: 0 0 8px rgba(110,231,160,.7); }
+  .node .ninfo { flex: 1; }
+  .node .ninfo small { display: block; color: var(--muted); font-size: 11px; }
+  .node button {
+    background: var(--panel2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 8px; padding: 5px 10px; cursor: pointer; font-family: inherit; font-size: 12px;
+  }
+  .node button:not(:disabled):hover { border-color: #6ee7a0; }
+  .node button:disabled { opacity: .4; cursor: not-allowed; }
+  .node.max button { visibility: hidden; }
+
+  .statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .statcard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .statcard .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .statcard .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+
+  .log { display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+  .log-row { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--line); padding: 5px 2px; }
+  .log-row .t { color: var(--muted); font-size: 11px; }
+  .log-empty { color: var(--muted); text-align: center; padding: 20px 0; }
+
+  .footer-note { max-width: 1180px; margin: 14px auto 0; text-align: center; color: var(--muted); font-size: 12px; }
+  .footer-note button { background: none; border: none; color: #ff8f8f; cursor: pointer; text-decoration: underline; font-size: 12px; font-family: inherit; }
+
+  /* Result popup */
+  #dropPopup {
+    position: fixed; left: 50%; top: 16%; transform: translate(-50%, 0) scale(.8);
+    z-index: 60; opacity: 0; pointer-events: none; transition: .25s;
+    background: #241243; border-radius: 18px; padding: 16px 30px; text-align: center;
+    border: 2px solid var(--line);
+  }
+  #dropPopup.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  #dropPopup .rname { font-size: 18px; font-weight: 700; margin-top: 6px; }
+  #dropPopup .rmeta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  #dropPopup .rrar { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #2a1445; border: 1px solid var(--accent); color: var(--text);
+    padding: 12px 22px; border-radius: 12px; z-index: 110; transition: .3s; font-size: 14px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.4);
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<svg id="defs" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="gPink" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#ffb3d1"/><stop offset="55%" stop-color="#ff5fa2"/><stop offset="100%" stop-color="#c22e70"/></radialGradient>
+    <radialGradient id="gRed" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#ff9d9d"/><stop offset="55%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#9f1239"/></radialGradient>
+    <radialGradient id="gAmber" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#ffe3a3"/><stop offset="55%" stop-color="#f5a623"/><stop offset="100%" stop-color="#b06a0a"/></radialGradient>
+    <radialGradient id="gLemon" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#fff9c4"/><stop offset="55%" stop-color="#ffd166"/><stop offset="100%" stop-color="#c98a00"/></radialGradient>
+    <linearGradient id="gChoco" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8a5a3b"/><stop offset="50%" stop-color="#5c3a24"/><stop offset="100%" stop-color="#3d2415"/></linearGradient>
+    <linearGradient id="gCream" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff7e8"/><stop offset="100%" stop-color="#f3d9b0"/></linearGradient>
+    <radialGradient id="gGold" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#fff3b0"/><stop offset="45%" stop-color="#ffd166"/><stop offset="100%" stop-color="#c98a00"/></radialGradient>
+    <radialGradient id="gPurple" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#d8b4fe"/><stop offset="55%" stop-color="#a855f7"/><stop offset="100%" stop-color="#6b21a8"/></radialGradient>
+    <radialGradient id="gBerry" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#c7b8ff"/><stop offset="55%" stop-color="#7c6cf0"/><stop offset="100%" stop-color="#4338ca"/></radialGradient>
+    <linearGradient id="gBag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c99a6b"/><stop offset="100%" stop-color="#8f6642"/></linearGradient>
+    <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9fb3c8"/><stop offset="100%" stop-color="#5b7186"/></linearGradient>
+    <linearGradient id="gJellyBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#2563eb"/></linearGradient>
+    <linearGradient id="gWrap" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7c6cf0"/><stop offset="100%" stop-color="#312e81"/></linearGradient>
+  </defs>
+</svg>
+
+<!-- ===== ГЛАВНОЕ МЕНЮ ===== -->
+<div id="menu">
+  <div id="menuFloats"></div>
+  <div class="menu-box">
+    <span id="menuArt"></span>
+    <h1>Jelly Sweet Tycoon</h1>
+    <p class="sub">Выбивай вкушняшки из крейтов, продавай их за желейки и строй сладкую империю</p>
+    <button id="playBtn" class="btn menu-btn">Играть</button>
+    <button id="newBtn" class="btn ghost menu-btn hide">Новая игра</button>
+    <button id="howBtn" class="btn ghost menu-btn">Как играть</button>
+    <button id="menuReset" class="linklike">Сбросить прогресс</button>
+    <div id="howto" class="hide">
+      <b>Как играть:</b><br />
+      1. Кликни по крейту — он откроется в отдельном окне с рулеткой.<br />
+      2. Под каждым предметом в ленте видны его цена и личный шанс выпадения.<br />
+      3. Продавай вкушняшки в инвентаре и получай желейки.<br />
+      4. Покупай Ларёк, Магазин и Фабрику — они приносят желейки пассивно, даже пока игра закрыта.<br />
+      5. Прокачивай дерево: Удача, Скорость, Бизнес и Мультикрутка (до 3 вкушняшек за спин).<br />
+      6. Прогресс сохраняется автоматически.
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    <span id="logoArt"></span>
+    <h1>Jelly Sweet Tycoon</h1>
+  </div>
+  <div class="chip"><span class="lbl">Желейки</span><span class="val jelly" id="uiJelly">0</span></div>
+  <div class="chip"><span class="lbl">Доход</span><span class="val" id="uiIncome">0 /сек</span></div>
+  <div class="chip"><span class="lbl">Удача</span><span class="val" id="uiLuck">0</span></div>
+  <div class="chip"><span class="lbl">Круток за раз</span><span class="val" id="uiMulti">1</span></div>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Крейты</h2>
+    <div class="crates" id="crateList"></div>
+    <div class="pick-hint" id="pickHint">Нажми на крейт, чтобы открыть его</div>
+  </section>
+
+  <section class="panel">
+    <div class="tabs">
+      <button class="tab on" data-tab="inv">Инвентарь</button>
+      <button class="tab" data-tab="tree">Дерево прокачки</button>
+      <button class="tab" data-tab="biz">Бизнес</button>
+      <button class="tab" data-tab="stats">Статистика</button>
+      <button class="tab" data-tab="log">Журнал</button>
+    </div>
+
+    <div class="tabbody on" id="tab-inv">
+      <div class="inv" id="invList"></div>
+      <div class="inv-total">
+        <span id="invCount">Пусто</span>
+        <button class="btn small buy" id="sellAllBtn">Продать всё</button>
+      </div>
+    </div>
+
+    <div class="tabbody" id="tab-tree">
+      <div class="tree" id="treeList"></div>
+      <p style="color:var(--muted);font-size:12px;margin-top:10px">Каждая ветка прокачивается независимо. Максимум круток за один спин — 3.</p>
+    </div>
+
+    <div class="tabbody" id="tab-biz">
+      <div class="biz" id="bizList"></div>
+      <p style="color:var(--muted);font-size:12px;margin-top:10px">Постройки приносят желейки пассивно, даже когда игра закрыта (50% от дохода, максимум 4 часа).</p>
+    </div>
+
+    <div class="tabbody" id="tab-stats">
+      <div class="statgrid" id="statGrid"></div>
+    </div>
+
+    <div class="tabbody" id="tab-log">
+      <div class="log" id="logList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Модальное окно крейта -->
+<div id="crateModal">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-head">
+      <div class="big-art" id="modalArt"></div>
+      <div class="titles">
+        <h3 id="modalName"></h3>
+        <div class="mcost" id="modalCost"></div>
+        <div class="chance-table" id="modalChances"></div>
+      </div>
+      <button class="close-x" id="modalClose" title="Закрыть">&#10005;</button>
+    </div>
+
+    <div class="reel-wrap">
+      <div class="reel">
+        <div class="marker"></div>
+        <div id="strip"></div>
+      </div>
+    </div>
+    <div class="progress"><div id="barFill"></div></div>
+
+    <div class="rollbar">
+      <button class="btn" id="rollBtn">Крутить</button>
+      <span class="multibadge" id="multiBadge"></span>
+      <label class="auto"><input type="checkbox" id="autoChk"> Автокрутка</label>
+    </div>
+
+    <div class="sweets-table">
+      <h4>Шанс каждой вкушняшки в этом крейте</h4>
+      <div class="sweets-grid" id="modalSweets"></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  Прогресс сохраняется автоматически в браузере. <button id="resetBtn">Сбросить прогресс</button>
+</div>
+
+<div id="dropPopup"><span id="dropArt"></span><div class="rname" id="dropName"></div><div class="rrar" id="dropRar"></div><div class="rmeta" id="dropMeta"></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+/* ================= ДАННЫЕ ================= */
+
+const RARITIES = {
+  common:    { name: 'Обычная',      color: 'var(--c-common)' },
+  rare:      { name: 'Редкая',       color: 'var(--c-rare)' },
+  epic:      { name: 'Эпическая',    color: 'var(--c-epic)' },
+  legendary: { name: 'Легендарная',  color: 'var(--c-legendary)' },
+  mythic:    { name: 'Мифическая',   color: 'var(--c-mythic)' }
+};
+const RARITY_ORDER = ['common', 'rare', 'epic', 'legendary', 'mythic'];
+
+/* w — личный вес сладости внутри своей редкости: чем меньше, тем реже она выпадает среди «соседей» */
+const SWEETS = [
+  { id: 'gum',      name: 'Жвачка «Бабл»',            rarity: 'common',    price: 5,     w: 1.2 },
+  { id: 'lolli',    name: 'Леденец-спираль',          rarity: 'common',    price: 6,     w: 1.0 },
+  { id: 'iris',     name: 'Ириска «Золотце»',         rarity: 'common',    price: 7,     w: 0.8 },
+  { id: 'jelly',    name: 'Желейный кубик',           rarity: 'common',    price: 8,     w: 0.6 },
+  { id: 'marsh',    name: 'Маршмеллоу',               rarity: 'common',    price: 9,     w: 0.5 },
+  { id: 'lemon',    name: 'Лимонная долька',          rarity: 'common',    price: 10,    w: 0.4 },
+  { id: 'taffy',    name: 'Тянучка «Тян-Тян»',        rarity: 'common',    price: 12,    w: 0.3 },
+  { id: 'choco',    name: 'Шоколадка «Какао-Кинг»',   rarity: 'rare',      price: 35,    w: 1.2 },
+  { id: 'wafer',    name: 'Вафля-люкс',               rarity: 'rare',      price: 40,    w: 1.0 },
+  { id: 'shake',    name: 'Милкшейк «Ягодный»',       rarity: 'rare',      price: 45,    w: 0.8 },
+  { id: 'praline',  name: 'Пралине «Трюфель»',        rarity: 'rare',      price: 55,    w: 0.6 },
+  { id: 'worm',     name: 'Желейный червячок',        rarity: 'rare',      price: 60,    w: 0.5 },
+  { id: 'bar',      name: 'Батончик «Космос»',        rarity: 'rare',      price: 70,    w: 0.4 },
+  { id: 'cupcake',  name: 'Капкейк-король',           rarity: 'epic',      price: 250,   w: 1.2 },
+  { id: 'donut',    name: 'Пончосик Глазастик',       rarity: 'epic',      price: 280,   w: 1.0 },
+  { id: 'macaron',  name: 'Макарун «Лаванда»',        rarity: 'epic',      price: 320,   w: 0.8 },
+  { id: 'beze',     name: 'Безе-облако',              rarity: 'epic',      price: 350,   w: 0.6 },
+  { id: 'lukum',    name: 'Рахат-лукум «Розовый сад»',rarity: 'epic',      price: 420,   w: 0.5 },
+  { id: 'egg',      name: 'Сюрприз-яйцо',             rarity: 'epic',      price: 500,   w: 0.4 },
+  { id: 'cake',     name: 'Торт «Желейный шторм»',    rarity: 'legendary', price: 1600,  w: 1.2 },
+  { id: 'goldcar',  name: 'Золотая карамель',         rarity: 'legendary', price: 2000,  w: 1.0 },
+  { id: 'medovik',  name: 'Медовик «Гигант»',         rarity: 'legendary', price: 2400,  w: 0.7 },
+  { id: 'rainbowcake', name: 'Радужный торт',         rarity: 'legendary', price: 3000,  w: 0.5 },
+  { id: 'grail',    name: 'Сладкий Грааль',           rarity: 'mythic',    price: 12000, w: 1.2 },
+  { id: 'star',     name: 'Звезда «Млечный путь»',    rarity: 'mythic',    price: 25000, w: 0.5 }
+];
+
+const CRATES = [
+  { id: 'box',     name: 'Деревянный ящик',      cost: 15,     unlockAt: 0,      weights: { common: 88, rare: 10, epic: 2,  legendary: 0,   mythic: 0   }, pity: 0  },
+  { id: 'kulek',   name: 'Бумажный кулёк',       cost: 30,     unlockAt: 0,      weights: { common: 78, rare: 20, epic: 2,  legendary: 0,   mythic: 0   }, pity: 0  },
+  { id: 'case',    name: 'Сладкий кейс',         cost: 300,    unlockAt: 0,      weights: { common: 55, rare: 35, epic: 9,  legendary: 1,   mythic: 0   }, pity: 0  },
+  { id: 'gold',    name: 'Золотая шкатулка',     cost: 3000,   unlockAt: 1500,   weights: { common: 30, rare: 40, epic: 24, legendary: 5.5, mythic: 0.5 }, pity: 25 },
+  { id: 'space',   name: 'Космический контейнер',cost: 12000,  unlockAt: 6000,   weights: { common: 20, rare: 30, epic: 32, legendary: 15,  mythic: 3   }, pity: 25 },
+  { id: 'rainbow', name: 'Радужный сейф',        cost: 30000,  unlockAt: 25000,  weights: { common: 10, rare: 30, epic: 40, legendary: 18,  mythic: 2   }, pity: 25 },
+  { id: 'myth',    name: 'Мифический сундук',    cost: 150000, unlockAt: 100000, weights: { common: 4,  rare: 16, epic: 30, legendary: 35,  mythic: 15  }, pity: 20 }
+];
+
+const BUILDINGS = [
+  { id: 'kiosk',   name: 'Ларёк',   baseCost: 200,    baseIncome: 2,   costMult: 1.5, desc: 'Продажа сладостей у школы.' },
+  { id: 'shop',    name: 'Магазин', baseCost: 2500,   baseIncome: 15,  costMult: 1.5, desc: 'Дополнительно: +2% к цене продажи сладостей за уровень.' },
+  { id: 'factory', name: 'Фабрика', baseCost: 25000,  baseIncome: 120, costMult: 1.5, desc: 'Конвейер вкушняшек.' }
+];
+
+/* Дерево прокачки */
+const SPIN_TIMES = [4, 2.6, 1.6, 0.9];
+const TREE = {
+  luck:   { name: 'Ветка удачи',    max: 5, baseCost: 500,   costMult: 2.2, effect: lvl => '+' + (lvl * 5) + '% к редким сладостям' },
+  speed:  { name: 'Ветка скорости', max: 3, baseCost: 1000,  costMult: 4,   effect: lvl => 'Крутка ' + SPIN_TIMES[lvl] + ' сек' },
+  income: { name: 'Ветка бизнеса',  max: 5, baseCost: 750,   costMult: 2.4, effect: lvl => '+' + (lvl * 25) + '% к доходу построек' },
+  multi:  { name: 'Мультикрутка',   max: 2, baseCost: 5000,  costMult: 10,  effect: lvl => (1 + lvl) + ' вкушняшки за крутку' }
+};
+
+/* ================= SVG-МОДЕЛИ (2.5D) ================= */
+
+function shadow(cx, rx, ry) {
+  return '<ellipse cx="' + cx + '" cy="90" rx="' + rx + '" ry="' + (ry || 4) + '" fill="#000" opacity=".28"/>';
+}
+function gloss(cx, cy, rx, ry, rot) {
+  return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="#fff" opacity=".45" transform="rotate(' + (rot || -25) + ' ' + cx + ' ' + cy + ')"/>';
+}
+const V = 'viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"';
+
+const ART = {
+  /* --- обычные --- */
+  gum: '<svg ' + V + '>' + shadow(50, 26) +
+    '<path d="M18 44 L30 36 L30 64 L18 56 Z" fill="#c22e70"/>' +
+    '<path d="M82 44 L70 36 L70 64 L82 56 Z" fill="#c22e70"/>' +
+    '<ellipse cx="50" cy="50" rx="24" ry="26" fill="url(#gPink)"/>' +
+    '<path d="M30 50 Q50 34 70 50" stroke="#fff" stroke-width="2" fill="none" opacity=".35"/>' +
+    gloss(42, 40, 9, 5) + '</svg>',
+
+  lolli: '<svg ' + V + '>' + shadow(50, 18) +
+    '<rect x="47" y="52" width="6" height="34" rx="3" fill="#e8d5b5"/>' +
+    '<circle cx="50" cy="42" r="22" fill="url(#gRed)"/>' +
+    '<path d="M50 22 a20 20 0 1 1 -17 30" stroke="#fff" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>' +
+    '<circle cx="50" cy="42" r="5" fill="#fff" opacity=".7"/>' +
+    gloss(42, 33, 8, 4) + '</svg>',
+
+  iris: '<svg ' + V + '>' + shadow(50, 26) +
+    '<path d="M14 50 L26 38 L26 62 L14 50 Z" fill="#b06a0a"/>' +
+    '<path d="M86 50 L74 38 L74 62 L86 50 Z" fill="#b06a0a"/>' +
+    '<rect x="26" y="34" width="48" height="32" rx="8" fill="url(#gAmber)"/>' +
+    '<rect x="26" y="34" width="48" height="32" rx="8" fill="none" stroke="#8a5200" stroke-width="1.5" opacity=".5"/>' +
+    '<path d="M26 50 H74" stroke="#fff" stroke-width="2" opacity=".3"/>' +
+    gloss(38, 42, 10, 5) + '</svg>',
+
+  jelly: '<svg ' + V + '>' + shadow(50, 24) +
+    '<path d="M50 28 L76 40 L50 52 L24 40 Z" fill="#ffd8a8" opacity=".9"/>' +
+    '<path d="M24 40 L50 52 L50 80 L24 68 Z" fill="#ff922b"/>' +
+    '<path d="M76 40 L50 52 L50 80 L76 68 Z" fill="#d9640a"/>' +
+    '<path d="M50 32 L68 40 L50 48 L32 40 Z" fill="#fff" opacity=".35"/>' +
+    gloss(40, 34, 8, 4) + '</svg>',
+
+  marsh: '<svg ' + V + '>' + shadow(50, 22) +
+    '<rect x="30" y="40" width="40" height="30" fill="url(#gCream)"/>' +
+    '<ellipse cx="50" cy="40" rx="20" ry="8" fill="#fff"/>' +
+    '<ellipse cx="50" cy="70" rx="20" ry="8" fill="#e8caa0"/>' +
+    '<rect x="30" y="40" width="40" height="30" fill="none" stroke="#e0c39a" stroke-width="1" opacity=".6"/>' +
+    gloss(40, 46, 7, 3.5) + '</svg>',
+
+  lemon: '<svg ' + V + '>' + shadow(50, 26) +
+    '<path d="M20 72 A30 30 0 0 1 80 72 Z" fill="#ffd166"/>' +
+    '<path d="M26 72 A24 24 0 0 1 74 72 Z" fill="#fff9c4"/>' +
+    '<path d="M50 72 L50 50 M50 72 L34 56 M50 72 L66 56 M50 72 L28 66 M50 72 L72 66" stroke="#ffd166" stroke-width="2.5"/>' +
+    '<path d="M20 72 H80" stroke="#c98a00" stroke-width="3"/>' +
+    gloss(42, 55, 9, 4) + '</svg>',
+
+  taffy: '<svg ' + V + '>' + shadow(50, 26) +
+    '<path d="M14 50 L26 42 L22 50 L26 58 Z" fill="#d9640a"/>' +
+    '<path d="M86 50 L74 42 L78 50 L74 58 Z" fill="#d9640a"/>' +
+    '<ellipse cx="50" cy="50" rx="22" ry="15" fill="url(#gOrange)" transform="rotate(90 50 50)"/>' +
+    '<path d="M36 42 Q50 36 64 42 M34 50 H66 M36 58 Q50 64 64 58" stroke="#fff" stroke-width="2" fill="none" opacity=".4"/>' +
+    gloss(44, 44, 7, 3.5) + '</svg>',
+
+  /* --- редкие --- */
+  choco: '<svg ' + V + '>' + shadow(50, 26) +
+    '<g transform="rotate(-6 50 50)">' +
+    '<rect x="26" y="20" width="48" height="60" rx="6" fill="url(#gChoco)"/>' +
+    '<path d="M26 40 H74 M26 60 H74 M41 20 V80 M57 20 V80" stroke="#3d2415" stroke-width="2" opacity=".8"/>' +
+    gloss(38, 28, 10, 5) + '</g></svg>',
+
+  wafer: '<svg ' + V + '>' + shadow(50, 28) +
+    '<rect x="18" y="58" width="64" height="10" rx="4" fill="#d9a05b"/>' +
+    '<rect x="22" y="47" width="60" height="10" rx="4" fill="#e8b877"/>' +
+    '<rect x="18" y="36" width="64" height="10" rx="4" fill="#d9a05b"/>' +
+    '<rect x="22" y="25" width="60" height="10" rx="4" fill="#e8b877"/>' +
+    '<rect x="24" y="31" width="56" height="5" rx="2.5" fill="url(#gCream)"/>' +
+    '<rect x="20" y="53" width="56" height="5" rx="2.5" fill="url(#gCream)"/>' +
+    gloss(34, 27, 10, 4) + '</svg>',
+
+  shake: '<svg ' + V + '>' + shadow(50, 20) +
+    '<rect x="58" y="8" width="5" height="30" rx="2.5" fill="#ff5fa2" transform="rotate(14 60 20)"/>' +
+    '<path d="M34 34 H66 L60 84 Q50 88 40 84 Z" fill="rgba(255,255,255,.25)" stroke="rgba(255,255,255,.5)" stroke-width="2"/>' +
+    '<path d="M37 44 H63 L58 82 Q50 85 42 82 Z" fill="url(#gBerry)"/>' +
+    '<ellipse cx="50" cy="34" rx="16" ry="6" fill="#fff"/>' +
+    '<ellipse cx="50" cy="31" rx="11" ry="4.5" fill="#fff" opacity=".85"/>' +
+    '<circle cx="46" cy="24" r="5" fill="url(#gRed)"/>' +
+    '<path d="M46 19 Q49 15 52 17" stroke="#16a34a" stroke-width="2" fill="none"/>' +
+    gloss(41, 55, 4, 10) + '</svg>',
+
+  praline: '<svg ' + V + '>' + shadow(50, 24) +
+    '<path d="M25 62 A25 24 0 0 1 75 62 Z" fill="url(#gChoco)"/>' +
+    '<rect x="25" y="62" width="50" height="8" rx="4" fill="#3d2415"/>' +
+    '<path d="M30 52 Q40 44 50 52 Q60 60 70 52" stroke="#8a5a3b" stroke-width="2.5" fill="none" opacity=".8"/>' +
+    '<path d="M33 44 Q43 36 53 44" stroke="#8a5a3b" stroke-width="2.5" fill="none" opacity=".6"/>' +
+    gloss(40, 44, 8, 4) + '</svg>',
+
+  worm: '<svg ' + V + '>' + shadow(50, 26) +
+    '<path d="M25 72 Q33 50 50 60 Q67 70 75 48" stroke="#f43f5e" stroke-width="13" fill="none" stroke-linecap="round"/>' +
+    '<path d="M25 72 Q33 50 50 60" stroke="#ffd166" stroke-width="13" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="73" cy="46" r="2" fill="#fff" opacity=".9"/>' +
+    '<circle cx="70" cy="50" r="1.5" fill="#fff" opacity=".9"/>' +
+    gloss(36, 58, 6, 3) + '</svg>',
+
+  bar: '<svg ' + V + '>' + shadow(50, 28) +
+    '<rect x="30" y="20" width="40" height="20" rx="3" fill="url(#gChoco)"/>' +
+    '<path d="M30 30 H70 M40 20 V40 M55 20 V40" stroke="#3d2415" stroke-width="1.5" opacity=".8"/>' +
+    '<path d="M20 36 H80 L76 72 Q50 78 24 72 Z" fill="url(#gWrap)"/>' +
+    '<path d="M20 36 L24 42 M80 36 L76 42" stroke="#a78bfa" stroke-width="2"/>' +
+    '<path d="M28 52 Q50 60 72 52" stroke="#c4b5fd" stroke-width="2" fill="none" opacity=".7"/>' +
+    '<path d="M50 48 L52 53 L57 53 L53 56 L54 61 L50 58 L46 61 L47 56 L43 53 L48 53 Z" fill="#ffd166"/>' +
+    gloss(34, 44, 8, 3.5) + '</svg>',
+
+  /* --- эпические --- */
+  cupcake: '<svg ' + V + '>' + shadow(50, 24) +
+    '<path d="M30 56 H70 L65 84 Q50 88 35 84 Z" fill="url(#gJellyBlue)"/>' +
+    '<path d="M38 58 V83 M50 58 V85 M62 58 V83" stroke="#1d4ed8" stroke-width="2" opacity=".5"/>' +
+    '<ellipse cx="50" cy="52" rx="22" ry="10" fill="url(#gCream)"/>' +
+    '<ellipse cx="50" cy="42" rx="16" ry="9" fill="url(#gCream)"/>' +
+    '<ellipse cx="50" cy="33" rx="10" ry="7" fill="#fff7e8"/>' +
+    '<circle cx="50" cy="24" r="5.5" fill="url(#gRed)"/>' +
+    gloss(42, 38, 6, 3.5) + '</svg>',
+
+  donut: '<svg ' + V + '>' + shadow(50, 28) +
+    '<path fill-rule="evenodd" fill="url(#gAmber)" d="M50 22 a28 28 0 1 0 0 56 a28 28 0 1 0 0 -56 Z M50 42 a8 8 0 1 1 0 16 a8 8 0 1 1 0 -16 Z"/>' +
+    '<path d="M28 40 Q36 26 50 24 Q66 24 72 40 Q60 34 50 36 Q38 34 28 40 Z" fill="#ff5fa2"/>' +
+    '<rect x="38" y="28" width="7" height="2.6" rx="1.3" fill="#6ee7a0" transform="rotate(30 41 29)"/>' +
+    '<rect x="52" y="26" width="7" height="2.6" rx="1.3" fill="#4f9dff" transform="rotate(-20 55 27)"/>' +
+    '<rect x="60" y="33" width="7" height="2.6" rx="1.3" fill="#ffd166" transform="rotate(15 63 34)"/>' +
+    '<rect x="44" y="33" width="7" height="2.6" rx="1.3" fill="#fff" transform="rotate(-35 47 34)"/>' +
+    gloss(40, 32, 8, 4) + '</svg>',
+
+  macaron: '<svg ' + V + '>' + shadow(50, 26) +
+    '<ellipse cx="50" cy="36" rx="26" ry="14" fill="url(#gPurple)"/>' +
+    '<ellipse cx="50" cy="64" rx="26" ry="14" fill="url(#gPurple)"/>' +
+    '<rect x="24" y="46" width="52" height="9" rx="4.5" fill="#f3e8ff"/>' +
+    '<ellipse cx="50" cy="32" rx="18" ry="7" fill="#e9d5ff" opacity=".6"/>' +
+    '<ellipse cx="50" cy="60" rx="18" ry="7" fill="#7c3aed" opacity=".35"/>' +
+    gloss(38, 28, 8, 4) + '</svg>',
+
+  beze: '<svg ' + V + '>' + shadow(50, 28) +
+    '<circle cx="36" cy="60" r="15" fill="url(#gCream)"/>' +
+    '<circle cx="64" cy="62" r="13" fill="url(#gCream)"/>' +
+    '<circle cx="50" cy="46" r="18" fill="#fff"/>' +
+    '<path d="M38 40 L42 30 L46 40 M50 34 L54 24 L58 36" stroke="#f3d9b0" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="44" cy="44" r="1.6" fill="#f9a8d4"/>' +
+    '<circle cx="56" cy="48" r="1.6" fill="#f9a8d4"/>' +
+    gloss(42, 38, 7, 3.5) + '</svg>',
+
+  lukum: '<svg ' + V + '>' + shadow(50, 24) +
+    '<path d="M50 28 L76 40 L50 52 L24 40 Z" fill="#ffd1e6"/>' +
+    '<path d="M24 40 L50 52 L50 80 L24 68 Z" fill="#ff8ab8"/>' +
+    '<path d="M76 40 L50 52 L50 80 L76 68 Z" fill="#e75a9c"/>' +
+    '<circle cx="44" cy="36" r="1.5" fill="#fff"/><circle cx="52" cy="34" r="1.5" fill="#fff"/><circle cx="58" cy="38" r="1.5" fill="#fff"/><circle cx="48" cy="40" r="1.5" fill="#fff"/>' +
+    gloss(42, 32, 7, 3.5) + '</svg>',
+
+  egg: '<svg ' + V + '>' + shadow(50, 22) +
+    '<path d="M50 18 C66 18 74 44 74 58 A24 24 0 1 1 26 58 C26 44 34 18 50 18 Z" fill="url(#gGold)"/>' +
+    '<path d="M30 52 L38 46 L46 52 L54 46 L62 52 L70 46" stroke="#c98a00" stroke-width="2.5" fill="none"/>' +
+    '<path d="M50 60 L52 65 L57 65 L53 68 L54 73 L50 70 L46 73 L47 68 L43 65 L48 65 Z" fill="#c22e70"/>' +
+    gloss(42, 36, 8, 5) + '</svg>',
+
+  /* --- легендарные --- */
+  cake: '<svg ' + V + '>' + shadow(50, 30) +
+    '<path d="M20 58 H80 V72 Q50 80 20 72 Z" fill="url(#gJellyBlue)"/>' +
+    '<path d="M20 46 H80 V58 H20 Z" fill="#f9a8d4"/>' +
+    '<path d="M20 34 H80 V46 H20 Z" fill="#fff7e8"/>' +
+    '<ellipse cx="50" cy="34" rx="30" ry="9" fill="#fff"/>' +
+    '<path d="M24 34 Q28 28 33 34 Q38 28 43 34 Q48 28 53 34 Q58 28 63 34 Q68 28 73 34" stroke="#ffd166" stroke-width="3" fill="none"/>' +
+    '<circle cx="50" cy="26" r="5" fill="url(#gRed)"/>' +
+    gloss(34, 42, 7, 4) + '</svg>',
+
+  goldcar: '<svg ' + V + '>' + shadow(50, 26) +
+    '<path d="M16 50 L28 38 L28 62 L16 50 Z" fill="#c98a00"/>' +
+    '<path d="M84 50 L72 38 L72 62 L84 50 Z" fill="#c98a00"/>' +
+    '<ellipse cx="50" cy="50" rx="24" ry="26" fill="url(#gGold)"/>' +
+    '<path d="M50 34 L53 45 L64 45 L55 52 L58 63 L50 56 L42 63 L45 52 L36 45 L47 45 Z" fill="#fff8dc" opacity=".9"/>' +
+    gloss(42, 38, 9, 5) + '</svg>',
+
+  medovik: '<svg ' + V + '>' + shadow(50, 32) +
+    '<rect x="22" y="36" width="56" height="9" fill="#c99a6b"/>' +
+    '<rect x="22" y="45" width="56" height="9" fill="url(#gCream)"/>' +
+    '<rect x="22" y="54" width="56" height="9" fill="#c99a6b"/>' +
+    '<rect x="22" y="63" width="56" height="9" fill="url(#gCream)"/>' +
+    '<ellipse cx="50" cy="36" rx="28" ry="8" fill="#e8b877"/>' +
+    '<circle cx="38" cy="34" r="1.4" fill="#8f6642"/><circle cx="50" cy="32" r="1.4" fill="#8f6642"/><circle cx="62" cy="34" r="1.4" fill="#8f6642"/><circle cx="44" cy="36" r="1.4" fill="#8f6642"/><circle cx="56" cy="37" r="1.4" fill="#8f6642"/>' +
+    gloss(32, 50, 7, 8, -20) + '</svg>',
+
+  rainbowcake: '<svg ' + V + '>' + shadow(50, 32) +
+    '<rect x="20" y="60" width="60" height="8" fill="#f43f5e"/>' +
+    '<rect x="20" y="52" width="60" height="8" fill="#ff922b"/>' +
+    '<rect x="20" y="44" width="60" height="8" fill="#ffd166"/>' +
+    '<rect x="20" y="36" width="60" height="8" fill="#6ee7a0"/>' +
+    '<rect x="20" y="28" width="60" height="8" fill="#4f9dff"/>' +
+    '<ellipse cx="50" cy="28" rx="30" ry="8" fill="#fff"/>' +
+    '<circle cx="50" cy="21" r="5" fill="url(#gRed)"/>' +
+    gloss(32, 40, 7, 10, -20) + '</svg>',
+
+  /* --- мифические --- */
+  grail: '<svg ' + V + '>' + shadow(50, 22) +
+    '<path d="M50 6 L54 16 L66 12 L60 22 L72 26 L60 30 L64 42 L52 34 L50 46 L48 34 L36 42 L40 30 L28 26 L40 22 L34 12 L46 16 Z" fill="url(#gGold)" opacity=".35"/>' +
+    '<path d="M30 34 H70 L64 52 Q50 60 36 52 Z" fill="url(#gGold)"/>' +
+    '<rect x="46" y="52" width="8" height="18" fill="url(#gGold)"/>' +
+    '<ellipse cx="50" cy="74" rx="18" ry="6" fill="url(#gGold)"/>' +
+    '<ellipse cx="50" cy="36" rx="17" ry="5" fill="#c98a00"/>' +
+    '<circle cx="50" cy="44" r="6" fill="url(#gPurple)"/>' +
+    '<circle cx="48" cy="42" r="2" fill="#fff" opacity=".8"/>' +
+    gloss(40, 40, 6, 3) + '</svg>',
+
+  star: '<svg ' + V + '>' + shadow(50, 20) +
+    '<path d="M50 16 L58.8 37.9 L82.3 39.5 L64.3 54.6 L70 77.5 L50 65 L30 77.5 L35.7 54.6 L17.7 39.5 L41.2 37.9 Z" fill="url(#gBerry)" opacity=".35" transform="translate(-50 -50) scale(1.35) translate(37 37)"/>' +
+    '<path d="M50 16 L58.8 37.9 L82.3 39.5 L64.3 54.6 L70 77.5 L50 65 L30 77.5 L35.7 54.6 L17.7 39.5 L41.2 37.9 Z" fill="url(#gPurple)"/>' +
+    '<path d="M50 30 L54 42 L66 43 L57 51 L60 63 L50 56 L40 63 L43 51 L34 43 L46 42 Z" fill="#e9d5ff" opacity=".7"/>' +
+    '<circle cx="42" cy="34" r="1.8" fill="#fff"/><circle cx="66" cy="60" r="1.8" fill="#fff"/><circle cx="30" cy="58" r="1.5" fill="#fff"/>' +
+    gloss(44, 30, 7, 3.5) + '</svg>',
+
+  /* --- крейты --- */
+  box: '<svg ' + V + '>' + shadow(50, 28) +
+    '<rect x="18" y="30" width="64" height="48" rx="3" fill="url(#gBag)"/>' +
+    '<path d="M18 42 H82 M18 54 H82 M18 66 H82" stroke="#8f6642" stroke-width="2"/>' +
+    '<rect x="18" y="30" width="64" height="48" rx="3" fill="none" stroke="#7a5535" stroke-width="2.5"/>' +
+    '<circle cx="24" cy="36" r="1.5" fill="#5c3a24"/><circle cx="76" cy="36" r="1.5" fill="#5c3a24"/><circle cx="24" cy="72" r="1.5" fill="#5c3a24"/><circle cx="76" cy="72" r="1.5" fill="#5c3a24"/>' +
+    '<path d="M26 28 Q32 20 40 26 Q46 18 54 25 Q60 18 68 26 L68 30 H26 Z" fill="#ffd166"/>' +
+    gloss(28, 38, 7, 3.5) + '</svg>',
+
+  kulek: '<svg ' + V + '>' + shadow(50, 24) +
+    '<path d="M28 30 H72 L66 84 Q50 88 34 84 Z" fill="url(#gBag)"/>' +
+    '<path d="M28 30 L34 24 H66 L72 30 Z" fill="#a87c50"/>' +
+    '<rect x="40" y="44" width="20" height="14" rx="3" fill="#f3e2c7"/>' +
+    '<path d="M44 50 H56" stroke="#8f6642" stroke-width="2"/>' +
+    gloss(38, 40, 6, 10, -18) + '</svg>',
+
+  case: '<svg ' + V + '>' + shadow(50, 26) +
+    '<rect x="22" y="42" width="56" height="40" rx="6" fill="#ff5fa2"/>' +
+    '<rect x="22" y="42" width="56" height="10" rx="5" fill="#ff8ab8"/>' +
+    '<rect x="45" y="42" width="10" height="40" fill="#ffd166"/>' +
+    '<path d="M50 42 C40 28 26 34 34 42 Z" fill="#ffd166"/>' +
+    '<path d="M50 42 C60 28 74 34 66 42 Z" fill="#ffd166"/>' +
+    '<circle cx="50" cy="41" r="4" fill="#c98a00"/>' +
+    gloss(32, 50, 8, 4) + '</svg>',
+
+  gold: '<svg ' + V + '>' + shadow(50, 28) +
+    '<path d="M20 48 Q20 26 50 26 Q80 26 80 48 V52 H20 Z" fill="url(#gGold)"/>' +
+    '<rect x="20" y="52" width="60" height="28" rx="4" fill="#e0a82e"/>' +
+    '<rect x="20" y="50" width="60" height="6" fill="#fff3b0" opacity=".7"/>' +
+    '<rect x="44" y="50" width="12" height="16" rx="3" fill="#8a5200"/>' +
+    '<circle cx="50" cy="57" r="3" fill="#ffd166"/>' +
+    '<rect x="26" y="58" width="8" height="3" rx="1.5" fill="#fff3b0" opacity=".6"/>' +
+    gloss(36, 36, 12, 5) + '</svg>',
+
+  space: '<svg ' + V + '>' + shadow(50, 30) +
+    '<rect x="18" y="30" width="64" height="48" rx="9" fill="#312e81"/>' +
+    '<rect x="18" y="30" width="64" height="48" rx="9" fill="none" stroke="#7c6cf0" stroke-width="2"/>' +
+    '<path d="M18 44 H82 M18 64 H82" stroke="#4338ca" stroke-width="2"/>' +
+    '<circle cx="50" cy="54" r="12" fill="url(#gPurple)"/>' +
+    '<circle cx="50" cy="54" r="12" fill="none" stroke="#c7b8ff" stroke-width="2"/>' +
+    '<circle cx="47" cy="51" r="3.5" fill="#fff" opacity=".6"/>' +
+    '<circle cx="26" cy="37" r="1.8" fill="#c7b8ff"/><circle cx="74" cy="37" r="1.8" fill="#c7b8ff"/><circle cx="26" cy="71" r="1.8" fill="#c7b8ff"/><circle cx="74" cy="71" r="1.8" fill="#c7b8ff"/>' +
+    '<path d="M46 22 L50 14 L54 22" stroke="#c7b8ff" stroke-width="2.5" fill="none"/>' +
+    gloss(28, 38, 7, 10, -20) + '</svg>',
+
+  rainbow: '<svg ' + V + '>' + shadow(50, 30) +
+    '<rect x="16" y="28" width="68" height="52" rx="10" fill="url(#gSteel)"/>' +
+    '<rect x="16" y="28" width="68" height="8" rx="4" fill="#c4d3e3" opacity=".6"/>' +
+    '<path d="M24 22 a26 26 0 0 1 52 0" stroke="#ff5d6c" stroke-width="4" fill="none"/>' +
+    '<path d="M31 22 a19 19 0 0 1 38 0" stroke="#ffb347" stroke-width="4" fill="none"/>' +
+    '<path d="M38 22 a12 12 0 0 1 24 0" stroke="#6ee7a0" stroke-width="4" fill="none"/>' +
+    '<circle cx="50" cy="54" r="11" fill="#3d5068"/>' +
+    '<circle cx="50" cy="54" r="11" fill="none" stroke="#c4d3e3" stroke-width="2"/>' +
+    '<path d="M50 54 L57 48" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' +
+    gloss(30, 40, 8, 12, -20) + '</svg>',
+
+  myth: '<svg ' + V + '>' + shadow(50, 30) +
+    '<path d="M18 50 Q18 24 50 24 Q82 24 82 50 V54 H18 Z" fill="url(#gPurple)"/>' +
+    '<rect x="18" y="54" width="64" height="28" rx="4" fill="#4c1d95"/>' +
+    '<rect x="18" y="52" width="64" height="5" fill="#ffd166" opacity=".8"/>' +
+    '<rect x="44" y="52" width="12" height="16" rx="3" fill="#2e1065"/>' +
+    '<path d="M50 56 L51.5 60 L56 60 L52.5 62.5 L54 67 L50 64.5 L46 67 L47.5 62.5 L44 60 L48.5 60 Z" fill="#ffd166"/>' +
+    '<circle cx="30" cy="44" r="2.5" fill="#e9d5ff"/><circle cx="70" cy="42" r="2.5" fill="#e9d5ff"/>' +
+    '<path d="M24 34 Q28 28 34 32 M72 30 Q76 34 72 40" stroke="#c084fc" stroke-width="2" fill="none" opacity=".7"/>' +
+    gloss(34, 34, 11, 5) + '</svg>',
+
+  /* --- постройки --- */
+  kiosk: '<svg ' + V + '>' + shadow(50, 30, 5) +
+    '<rect x="22" y="40" width="56" height="42" rx="3" fill="#e8b877"/>' +
+    '<rect x="22" y="40" width="56" height="12" fill="#c99a6b"/>' +
+    '<path d="M20 40 L26 28 H74 L80 40 Z" fill="#ff5fa2"/>' +
+    '<path d="M20 40 L23 34 H77 L80 40 Z" fill="#fff" opacity=".85"/>' +
+    '<rect x="30" y="56" width="16" height="18" rx="2" fill="#5b7186"/>' +
+    '<rect x="54" y="56" width="16" height="14" rx="2" fill="#93c5fd"/>' +
+    '<rect x="46" y="30" width="8" height="8" rx="1" fill="#ffd166"/>' +
+    gloss(32, 46, 8, 3) + '</svg>',
+
+  shop: '<svg ' + V + '>' + shadow(50, 34, 5) +
+    '<rect x="18" y="30" width="64" height="52" rx="4" fill="#a855f7"/>' +
+    '<rect x="18" y="30" width="64" height="8" fill="#7c3aed"/>' +
+    '<rect x="24" y="14" width="52" height="16" rx="4" fill="#2a1445" stroke="#ffd166" stroke-width="2"/>' +
+    '<text x="50" y="26" font-size="9" fill="#ffd166" text-anchor="middle" font-family="sans-serif" font-weight="bold">SWEETS</text>' +
+    '<rect x="26" y="44" width="14" height="14" rx="2" fill="#93c5fd"/>' +
+    '<rect x="43" y="44" width="14" height="14" rx="2" fill="#93c5fd"/>' +
+    '<rect x="60" y="44" width="14" height="14" rx="2" fill="#93c5fd"/>' +
+    '<rect x="42" y="62" width="16" height="20" rx="2" fill="#5b4a2f"/>' +
+    '<circle cx="55" cy="72" r="1.5" fill="#ffd166"/>' +
+    gloss(28, 38, 8, 3) + '</svg>',
+
+  factory: '<svg ' + V + '>' + shadow(50, 36, 5) +
+    '<circle cx="26" cy="16" r="6" fill="#c4d3e3" opacity=".5"/><circle cx="34" cy="10" r="8" fill="#c4d3e3" opacity=".35"/><circle cx="44" cy="14" r="5" fill="#c4d3e3" opacity=".4"/>' +
+    '<rect x="14" y="34" width="20" height="48" fill="#8f6642"/>' +
+    '<rect x="30" y="48" width="56" height="34" rx="3" fill="#9fb3c8"/>' +
+    '<rect x="30" y="48" width="56" height="6" fill="#5b7186"/>' +
+    '<rect x="18" y="26" width="12" height="10" fill="#5b7186"/>' +
+    '<rect x="38" y="58" width="12" height="12" rx="2" fill="#ffd166"/>' +
+    '<rect x="54" y="58" width="12" height="12" rx="2" fill="#ffd166"/>' +
+    '<rect x="70" y="58" width="12" height="12" rx="2" fill="#ffd166"/>' +
+    '<rect x="36" y="76" width="16" height="6" rx="1" fill="#6ee7a0"/>' +
+    gloss(38, 54, 8, 3) + '</svg>'
+};
+
+/* ================= СОСТОЯНИЕ ================= */
+
+const SAVE_KEY = 'jellySweetTycoonSave_v2';
+
+const defaultState = () => ({
+  jelly: 100,
+  tree: { luck: 0, speed: 0, income: 0, multi: 0 },
+  buildings: { kiosk: 0, shop: 0, factory: 0 },
+  inventory: {},
+  stats: { rolls: 0, earned: 0, spent: 0, best: null },
+  pity: {},
+  log: [],
+  autoroll: false,
+  lastSeen: Date.now()
+});
+
+let state = defaultState();
+let spinning = false;
+
+function save() {
+  state.lastSeen = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function hasSave() {
+  try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
+}
+function wipeSave() {
+  try {
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem('jellySweetTycoonSave_v1');
+  } catch (e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    state = Object.assign(defaultState(), s);
+    state.tree = Object.assign(defaultState().tree, s.tree || {});
+    if (!s.tree && typeof s.luck === 'number') state.tree.luck = s.luck;
+    state.stats = Object.assign(defaultState().stats, s.stats || {});
+    state.buildings = Object.assign({ kiosk: 0, shop: 0, factory: 0 }, s.buildings || {});
+  } catch (e) { state = defaultState(); }
+}
+
+/* ================= УТИЛИТЫ ================= */
+
+const el = id => document.getElementById(id);
+
+function fmt(n) {
+  n = Math.floor(n);
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e4) return (n / 1e3).toFixed(1) + 'K';
+  return String(n);
+}
+function fmtPrice(n) {
+  n = Math.round(n * 100) / 100;
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e4) return (n / 1e3).toFixed(1) + 'K';
+  return String(Math.round(n * 10) / 10);
+}
+function fmtPct(p) {
+  const s = p.toFixed(p < 0.1 ? 3 : 2).replace(/\.?0+$/, '');
+  return s + '%';
+}
+const sweetById = id => SWEETS.find(s => s.id === id);
+const crateById = id => CRATES.find(c => c.id === id);
+const sellBonus = () => 1 + state.buildings.shop * 0.02;
+const incomeMult = () => 1 + state.tree.income * 0.25;
+const incomePerSec = () => BUILDINGS.reduce((sum, b) => sum + b.baseIncome * state.buildings[b.id], 0) * incomeMult();
+const rollsPerSpin = () => 1 + state.tree.multi;
+const spinDuration = () => SPIN_TIMES[state.tree.speed] || SPIN_TIMES[0];
+const bCost = b => Math.floor(b.baseCost * Math.pow(b.costMult, state.buildings[b.id]));
+const tCost = key => Math.floor(TREE[key].baseCost * Math.pow(TREE[key].costMult, state.tree[key]));
+
+function toast(msg) {
+  const t = el('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ================= ЗВУК ================= */
+
+let audioCtx = null;
+function tickSound(freq, vol) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'square'; o.frequency.value = freq || 900;
+    g.gain.setValueAtTime(vol || 0.04, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.06);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.07);
+  } catch (e) {}
+}
+function winSound(rar) {
+  const notes = { common: [660, 880], rare: [660, 880, 1100], epic: [660, 880, 1100, 1320], legendary: [523, 659, 784, 1046], mythic: [523, 659, 784, 1046, 1318] };
+  (notes[rar] || notes.common).forEach((f, i) => setTimeout(() => tickSound(f, 0.07), i * 110));
+}
+
+/* ================= ШАНСЫ ================= */
+
+function effWeights(crate) {
+  const w = {};
+  for (const r of RARITY_ORDER) {
+    let v = crate.weights[r] || 0;
+    if (r === 'common') v = Math.max(2, v - state.tree.luck * 2);
+    else v = v * (1 + state.tree.luck * 0.05);
+    w[r] = v;
+  }
+  return w;
+}
+
+function pickRarity(crate) {
+  const w = effWeights(crate);
+  const total = RARITY_ORDER.reduce((a, r) => a + w[r], 0);
+  let roll = Math.random() * total;
+  for (const r of RARITY_ORDER) { roll -= w[r]; if (roll <= 0) return r; }
+  return 'common';
+}
+
+/* Личный шанс сладости в крейте: шанс редкости × её вес внутри редкости */
+function chanceOf(crate, sweet) {
+  const w = effWeights(crate);
+  const total = RARITY_ORDER.reduce((a, r) => a + w[r], 0);
+  const pool = SWEETS.filter(s => s.rarity === sweet.rarity);
+  const wSum = pool.reduce((a, s) => a + s.w, 0);
+  return (w[sweet.rarity] / total) * (sweet.w / wSum) * 100;
+}
+
+function rollSweet(crate) {
+  let rar = pickRarity(crate);
+
+  /* Пити: раз в N круток без легендарки+ повышаем ранг результата */
+  if (crate.pity > 0) {
+    state.pity[crate.id] = (state.pity[crate.id] || 0) + 1;
+    if (state.pity[crate.id] >= crate.pity && rar !== 'legendary' && rar !== 'mythic') {
+      const i = RARITY_ORDER.indexOf(rar);
+      rar = RARITY_ORDER[Math.min(i + 1, 4)];
+      state.pity[crate.id] = 0;
+    }
+    if (rar === 'legendary' || rar === 'mythic') state.pity[crate.id] = 0;
+  }
+
+  const pool = SWEETS.filter(s => s.rarity === rar);
+  const fallback = SWEETS.filter(s => s.rarity === 'rare');
+  const poolUse = pool.length ? pool : fallback;
+
+  /* личный вес внутри редкости */
+  const wSum = poolUse.reduce((a, s) => a + s.w, 0);
+  let roll = Math.random() * wSum;
+  for (const s of poolUse) { roll -= s.w; if (roll <= 0) return s; }
+  return poolUse[0];
+}
+
+function rollSweetVisual(crate) {
+  /* визуальная крутка без пити (для превью и фоновых предметов ленты) */
+  const rar = pickRarity(crate);
+  const pool = SWEETS.filter(s => s.rarity === rar);
+  const fallback = SWEETS.filter(s => s.rarity === 'common');
+  const poolUse = pool.length ? pool : fallback;
+  const wSum = poolUse.reduce((a, s) => a + s.w, 0);
+  let roll = Math.random() * wSum;
+  for (const s of poolUse) { roll -= s.w; if (roll <= 0) return s; }
+  return poolUse[0];
+}
+
+/* ================= ЛЕНТА И КРУТКА ================= */
+
+const WIN_INDEX = 55;
+const CELL_W = 110;
+
+function cellHTML(s, crate) {
+  return '<div class="cell"><div class="art">' + ART[s.id] + '</div>' +
+    '<div class="meta"><span class="p">' + fmtPrice(s.price) + 'ж</span> · ' + fmtPct(chanceOf(crate, s)) + '</div></div>';
+}
+
+function buildStrip(winner, crate) {
+  const strip = el('strip');
+  let html = '';
+  for (let i = 0; i < 60; i++) {
+    const s = (i === WIN_INDEX) ? winner : rollSweetVisual(crate);
+    html += cellHTML(s, crate);
+  }
+  strip.innerHTML = html;
+}
+
+function startRoll() {
+  if (spinning) return;
+  const crate = crateById(openCrateId);
+  if (!crate) return;
+  const n = rollsPerSpin();
+  if (state.jelly < crate.cost * n) { toast('Не хватает желеек! Нужно ' + fmt(crate.cost * n)); return; }
+
+  state.jelly -= crate.cost * n;
+  state.stats.spent += crate.cost * n;
+  spinning = true;
+  el('rollBtn').disabled = true;
+
+  const winners = [];
+  for (let i = 0; i < n; i++) winners.push(rollSweet(crate));
+
+  buildStrip(winners[0], crate);
+
+  const strip = el('strip');
+  const reelW = strip.parentElement.clientWidth;
+  const target = WIN_INDEX * CELL_W + CELL_W / 2 - reelW / 2;
+  const dur = spinDuration();
+
+  strip.style.transition = 'none';
+  strip.style.transform = 'translateX(0px)';
+  void strip.offsetWidth; /* reflow */
+  strip.style.transition = 'transform ' + dur + 's cubic-bezier(.1,.7,.15,1)';
+  strip.style.transform = 'translateX(' + (-target) + 'px)';
+
+  const bar = el('barFill');
+  bar.style.transition = 'none';
+  bar.style.width = '0%';
+  void bar.offsetWidth;
+  bar.style.transition = 'width ' + dur + 's cubic-bezier(.1,.7,.15,1)';
+  bar.style.width = '100%';
+
+  /* тиканье рулетки: интервалы растут вместе с замедлением ленты */
+  let t = 0, delay = 0.035 * (dur / 4);
+  for (let i = 0; i < 34; i++) {
+    t += delay; delay *= 1.13;
+    setTimeout(() => tickSound(700 + Math.random() * 300, 0.03), t * 1000);
+  }
+
+  strip.addEventListener('transitionend', function onEnd() {
+    strip.removeEventListener('transitionend', onEnd);
+    spinning = false;
+    el('rollBtn').disabled = false;
+    bar.style.width = '100%';
+
+    let best = winners[0];
+    for (const w of winners) {
+      state.inventory[w.id] = (state.inventory[w.id] || 0) + 1;
+      state.stats.rolls++;
+      if (w.price > best.price) best = w;
+      state.log.unshift({ id: w.id, t: Date.now() });
+    }
+    if (state.log.length > 10) state.log.length = 10;
+    if (!state.stats.best || best.price > sweetById(state.stats.best).price) state.stats.best = best.id;
+
+    showDrop(winners, best);
+    winSound(best.rarity);
+    renderInventory(); renderStats(); renderLog(); renderCrates(); renderHeader();
+    save();
+  }, { once: true });
+}
+
+function showDrop(winners, best) {
+  el('dropArt').innerHTML = ART[best.id].replace('<svg ', '<svg width="84" height="84" ');
+  el('dropName').textContent = winners.length > 1
+    ? best.name + ' (и ещё ' + (winners.length - 1) + ')'
+    : best.name;
+  const r = RARITIES[best.rarity];
+  el('dropRar').textContent = r.name;
+  el('dropRar').style.color = r.color;
+  el('dropMeta').textContent = 'Цена продажи: ' + fmtPrice(best.price * sellBonus()) + ' желеек';
+  const pop = el('dropPopup');
+  pop.style.borderColor = r.color;
+  pop.style.boxShadow = '0 0 40px ' + r.color + '55';
+  pop.classList.add('show');
+  clearTimeout(showDrop._tm);
+  showDrop._tm = setTimeout(() => pop.classList.remove('show'), 2600);
+}
+
+/* ================= МОДАЛЬНОЕ ОКНО КРЕЙТА ================= */
+
+let openCrateId = null;
+
+function openCrate(id) {
+  if (spinning) return;
+  const c = crateById(id);
+  if (!c) return;
+  openCrateId = id;
+
+  el('modalArt').innerHTML = ART[c.id].replace('<svg ', '<svg width="110" height="110" ');
+  el('modalName').textContent = c.name;
+  el('modalCost').textContent = fmt(c.cost) + ' желеек за крутку';
+
+  const w = effWeights(c);
+  const total = RARITY_ORDER.reduce((a, r) => a + w[r], 0);
+  el('modalChances').innerHTML = RARITY_ORDER
+    .filter(r => c.weights[r] > 0)
+    .map(r => '<span style="color:' + RARITIES[r].color + '">' + RARITIES[r].name + ': ' +
+      (w[r] / total * 100).toFixed(1) + '%</span>')
+    .join('') + (c.pity > 0 ? '<span style="color:var(--muted)">Пити: гарантия за ' + c.pity + ' круток</span>' : '');
+
+  /* личный шанс каждой вкушняшки */
+  const list = SWEETS.filter(s => c.weights[s.rarity] > 0)
+    .slice()
+    .sort((a, b) => chanceOf(c, b) - chanceOf(c, a));
+  el('modalSweets').innerHTML = list.map(s => {
+    const r = RARITIES[s.rarity];
+    return '<div class="sweet-line">' +
+      '<span class="sa">' + ART[s.id] + '</span>' +
+      '<span class="sn" style="color:' + r.color + '">' + s.name + '</span>' +
+      '<span class="p" style="color:#ffd166">' + fmtPrice(s.price) + 'ж</span>' +
+      '<span class="sc" style="color:' + r.color + '">' + fmtPct(chanceOf(c, s)) + '</span>' +
+      '</div>';
+  }).join('');
+
+  buildStrip(rollSweetVisual(c), c);
+  updateRollUI();
+
+  el('crateModal').classList.add('open');
+  document.body.classList.add('modal-open');
+}
+
+function closeCrate() {
+  if (spinning) { toast('Дождись окончания крутки'); return; }
+  openCrateId = null;
+  el('crateModal').classList.remove('open');
+  document.body.classList.remove('modal-open');
+  state.autoroll = false;
+  el('autoChk').checked = false;
+  save();
+}
+
+function updateRollUI() {
+  const c = crateById(openCrateId);
+  if (!c) return;
+  const n = rollsPerSpin();
+  el('rollBtn').textContent = 'Крутить (' + fmt(c.cost * n) + ')';
+  el('multiBadge').textContent = n > 1 ? '×' + n + ' вкушняшки за крутку' : '';
+}
+
+/* ================= РЕНДЕР ================= */
+
+function renderHeader() {
+  el('uiJelly').textContent = fmt(state.jelly);
+  el('uiIncome').textContent = fmtPrice(incomePerSec()) + ' /сек';
+  el('uiLuck').textContent = '+' + (state.tree.luck * 5) + '%';
+  el('uiMulti').textContent = rollsPerSpin();
+}
+
+function renderCrates() {
+  const list = el('crateList');
+  list.innerHTML = '';
+  for (const c of CRATES) {
+    const seen = state.jelly >= c.unlockAt || state.stats.spent >= c.cost;
+    const div = document.createElement('div');
+    div.className = 'crate' + (seen ? '' : ' locked');
+    div.innerHTML =
+      '<div style="width:64px;height:64px;margin:0 auto">' + (seen ? ART[c.id] : ART.kulek) + '</div>' +
+      '<div class="cname">' + (seen ? c.name : 'Секретный крейт') + '</div>' +
+      '<div class="ccost">' + fmt(c.cost) + ' желеек</div>' +
+      '<div class="cchance">' + (seen ? 'Нажми, чтобы открыть' : 'Откроется от ' + fmt(c.unlockAt) + ' желеек') + '</div>';
+    if (seen) {
+      div.addEventListener('click', () => openCrate(c.id));
+    }
+    list.appendChild(div);
+  }
+}
+
+function renderInventory() {
+  const list = el('invList');
+  list.innerHTML = '';
+  const ids = Object.keys(state.inventory).filter(id => state.inventory[id] > 0);
+  ids.sort((a, b) => sweetById(b).price - sweetById(a).price);
+
+  let total = 0, count = 0;
+  const curCrate = crateById(openCrateId) || CRATES[1];
+  for (const id of ids) {
+    const s = sweetById(id);
+    const n = state.inventory[id];
+    const price = s.price * sellBonus();
+    total += price * n; count += n;
+    const r = RARITIES[s.rarity];
+    const row = document.createElement('div');
+    row.className = 'inv-row';
+    row.style.borderLeftColor = r.color;
+    row.innerHTML =
+      '<span style="width:46px;height:46px;display:inline-block">' + ART[id] + '</span>' +
+      '<div class="nm"><b>' + s.name + '</b>' +
+      '<span style="color:' + r.color + '">' + r.name + '</span> · ' +
+      '<span>Цена: ' + fmtPrice(price) + 'ж</span> · ' +
+      '<span>Шанс: ' + fmtPct(chanceOf(curCrate, s)) + '</span></div>' +
+      '<b>×' + n + '</b>' +
+      '<button class="btn small ghost" data-sell="' + id + '">Продать</button>';
+    row.querySelector('[data-sell]').addEventListener('click', () => sellOne(id));
+    list.appendChild(row);
+  }
+  if (!ids.length) list.innerHTML = '<div class="inv-empty">Крутите крейты, чтобы выбить вкушняшки!</div>';
+  el('invCount').textContent = ids.length ? (count + ' шт · на ' + fmtPrice(total) + ' желеек') : 'Пусто';
+}
+
+function sellOne(id, all) {
+  const n = all ? state.inventory[id] : 1;
+  if (!n) return;
+  const gain = sweetById(id).price * sellBonus() * n;
+  state.inventory[id] -= n;
+  if (state.inventory[id] <= 0) delete state.inventory[id];
+  state.jelly += gain;
+  state.stats.earned += gain;
+  renderHeader(); renderInventory(); renderCrates();
+}
+
+function renderBusiness() {
+  const list = el('bizList');
+  list.innerHTML = '';
+  for (const b of BUILDINGS) {
+    const lv = state.buildings[b.id];
+    const cost = bCost(b);
+    const can = state.jelly >= cost;
+    const div = document.createElement('div');
+    div.className = 'biz-row';
+    div.innerHTML =
+      '<span style="width:56px;height:56px;display:inline-block">' + ART[b.id] + '</span>' +
+      '<div class="info"><b>' + b.name + '</b><span class="lv">ур. ' + lv + '</span>' +
+      '<div>' + b.desc + '</div>' +
+      '<div>Сейчас: +' + fmtPrice(b.baseIncome * lv * incomeMult()) + ' /сек</div></div>' +
+      '<button class="btn small buy" ' + (can ? '' : 'disabled') + '>' + fmt(cost) + '</button>';
+    div.querySelector('button').addEventListener('click', () => {
+      const c = bCost(b);
+      if (state.jelly < c) return;
+      state.jelly -= c;
+      state.buildings[b.id]++;
+      tickSound(950, 0.06);
+      renderHeader(); renderBusiness(); renderInventory();
+      save();
+    });
+    list.appendChild(div);
+  }
+}
+
+function renderTree() {
+  const list = el('treeList');
+  list.innerHTML = '';
+  for (const key of Object.keys(TREE)) {
+    const t = TREE[key];
+    const lvl = state.tree[key];
+    const col = document.createElement('div');
+    col.className = 'branch';
+    let nodes = '';
+    for (let i = 0; i < t.max; i++) {
+      const bought = i < lvl;
+      const next = i === lvl;
+      const cost = Math.floor(t.baseCost * Math.pow(t.costMult, i));
+      nodes += '<div class="node' + (bought ? ' bought' : '') + (i === t.max - 1 ? ' max' : '') + '">' +
+        '<span class="dot"></span>' +
+        '<span class="ninfo">Уровень ' + (i + 1) + '<small>' + t.effect(i + 1) + '</small></span>' +
+        (next ? '<button data-buy="' + key + '" ' + (state.jelly >= cost ? '' : 'disabled') + '>' + fmt(cost) + '</button>' : '') +
+        '</div>';
+    }
+    col.innerHTML = '<h3>' + t.name + ' · ур. ' + lvl + '/' + t.max + '</h3>' +
+      '<small style="color:var(--muted)">Сейчас: ' + t.effect(lvl) + '</small>' + nodes;
+    list.appendChild(col);
+  }
+  list.querySelectorAll('[data-buy]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.buy;
+      const cost = tCost(key);
+      if (state.jelly < cost || state.tree[key] >= TREE[key].max) return;
+      state.jelly -= cost;
+      state.tree[key]++;
+      tickSound(1100, 0.06);
+      renderHeader(); renderTree(); renderBusiness(); updateRollUI();
+      save();
+      toast('Улучшено! ' + TREE[key].name + ': ур. ' + state.tree[key]);
+    });
+  });
+}
+
+function renderStats() {
+  const g = el('statGrid');
+  const best = state.stats.best ? sweetById(state.stats.best) : null;
+  const cards = [
+    ['Всего круток', fmt(state.stats.rolls)],
+    ['Всего заработано', fmt(state.stats.earned) + ' желеек'],
+    ['Потрачено', fmt(state.stats.spent) + ' желеек'],
+    ['Лучший дроп', best ? best.name : 'пока нет']
+  ];
+  g.innerHTML = cards.map(c => '<div class="statcard"><div class="lbl">' + c[0] + '</div><div class="val">' + c[1] + '</div></div>').join('');
+}
+
+function renderLog() {
+  const list = el('logList');
+  if (!state.log.length) { list.innerHTML = '<div class="log-empty">Здесь появится история дропов</div>'; return; }
+  list.innerHTML = state.log.map(item => {
+    const s = sweetById(item.id);
+    const r = RARITIES[s.rarity];
+    return '<div class="log-row"><span style="color:' + r.color + '">' + s.name + '</span><span class="t">' +
+      new Date(item.t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '</span></div>';
+  }).join('');
+}
+
+function renderAll() {
+  renderHeader(); renderCrates(); renderInventory(); renderBusiness(); renderTree(); renderStats(); renderLog();
+}
+
+/* ================= ИГРОВОЙ ЦИКЛ ================= */
+
+setInterval(() => {
+  if (el('menu') && !el('menu').classList.contains('hide')) return; /* в меню игра стоит на паузе */
+  const inc = incomePerSec();
+  if (inc > 0) { state.jelly += inc * 0.2; state.stats.earned += inc * 0.2; renderHeader(); }
+  if (state.autoroll && !spinning && openCrateId) startRoll();
+}, 200);
+
+setInterval(save, 5000);
+window.addEventListener('beforeunload', save);
+
+/* ================= ОФФЛАЙН-ДОХОД ================= */
+
+function offlineIncome() {
+  const secs = Math.min((Date.now() - state.lastSeen) / 1000, 4 * 3600);
+  const gain = incomePerSec() * secs * 0.5;
+  if (gain >= 1) {
+    state.jelly += gain;
+    state.stats.earned += gain;
+    setTimeout(() => toast('Пока тебя не было, бизнес заработал ' + fmt(gain) + ' желеек!'), 600);
+  }
+}
+
+/* ================= МЕНЮ ================= */
+
+function initMenu() {
+  const loaded = hasSave();
+  el('playBtn').textContent = loaded ? 'Продолжить' : 'Играть';
+  if (loaded) el('newBtn').classList.remove('hide');
+
+  el('playBtn').addEventListener('click', () => {
+    el('menu').classList.add('hide');
+    offlineIncome();
+  });
+  el('newBtn').addEventListener('click', () => {
+    wipeSave();
+    state = defaultState();
+    renderAll();
+    el('menu').classList.add('hide');
+    toast('Новая игра начата!');
+  });
+  el('howBtn').addEventListener('click', () => el('howto').classList.toggle('hide'));
+  el('menuReset').addEventListener('click', () => {
+    if (confirm('Точно сбросить весь прогресс?')) {
+      wipeSave();
+      state = defaultState();
+      renderAll();
+      el('playBtn').textContent = 'Играть';
+      el('newBtn').classList.add('hide');
+      toast('Прогресс сброшен');
+    }
+  });
+
+  /* парящие сладости на фоне меню */
+  const floats = el('menuFloats');
+  const ids = ['donut', 'lolli', 'cupcake', 'macaron', 'star', 'goldcar', 'gum', 'cake'];
+  let html = '';
+  const spots = [[6, 12], [12, 68], [22, 30], [84, 14], [88, 64], [76, 78], [92, 40], [4, 44]];
+  ids.forEach((id, i) => {
+    const size = 60 + (i % 3) * 22;
+    html += '<span class="float-sweet" style="left:' + spots[i][0] + '%;top:' + spots[i][1] +
+      '%;animation-delay:' + (i * 0.8) + 's">' +
+      ART[id].replace('<svg ', '<svg width="' + size + '" height="' + size + '" ') + '</span>';
+  });
+  floats.innerHTML = html;
+  el('menuArt').innerHTML = ART.cake.replace('<svg ', '<svg width="120" height="120" ');
+}
+
+/* ================= СБРОС ================= */
+
+el('resetBtn').addEventListener('click', () => {
+  if (confirm('Точно сбросить весь прогресс? Это действие необратимо.')) {
+    state = defaultState();
+    save();
+    renderAll();
+    toast('Прогресс сброшен. Удачи!');
+  }
+});
+
+/* ================= СТАРТ ================= */
+
+el('rollBtn').addEventListener('click', startRoll);
+el('autoChk').addEventListener('change', e => { state.autoroll = e.target.checked; save(); });
+el('modalClose').addEventListener('click', closeCrate);
+el('crateModal').addEventListener('click', e => { if (e.target === el('crateModal')) closeCrate(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCrate(); });
+el('sellAllBtn').addEventListener('click', () => {
+  const ids = Object.keys(state.inventory).filter(id => state.inventory[id] > 0);
+  if (!ids.length) { toast('Инвентарь пуст'); return; }
+  ids.forEach(id => sellOne(id, true));
+  tickSound(1200, 0.06);
+  toast('Всё продано!');
+});
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+    document.querySelectorAll('.tabbody').forEach(b => b.classList.remove('on'));
+    tab.classList.add('on');
+    el('tab-' + tab.dataset.tab).classList.add('on');
+  });
+});
+
+el('logoArt').innerHTML = ART.donut.replace('<svg ', '<svg width="40" height="40" ');
+load();
+initMenu();
+renderAll();
+</script>
+</body>
+</html>
