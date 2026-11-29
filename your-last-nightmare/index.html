@@ -30,15 +30,22 @@
   /* ===== Текст ??? ===== */
   .line {
     position: absolute;
-    max-width: 80vw;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 80vw;
     text-align: center;
-    font-size: clamp(22px, 4.5vw, 46px);
-    color: #c8c8c8;
+    font-size: clamp(24px, 5vw, 52px);
+    color: #eaeaea;
     letter-spacing: 2px;
     text-shadow: 0 0 12px rgba(160, 0, 0, .55), 0 0 40px rgba(120, 0, 0, .35);
     opacity: 0;
+    filter: blur(0px);
+    transition: opacity 1.1s ease, filter 1.1s ease;
     pointer-events: none;
+    z-index: 2;
   }
+  .line.visible { opacity: 1; }
 
   /* Неразборчивый мерцающий текст */
   .glitch {
@@ -64,11 +71,12 @@
     pointer-events: none;
     z-index: 20;
   }
-  #flash.go { animation: flashAnim 1.6s ease forwards; }
+  #flash.go { animation: flashAnim 2.4s ease forwards; }
   @keyframes flashAnim {
     0%   { opacity: 0; }
-    12%  { opacity: 1; }
-    100% { opacity: 1; }
+    10%  { opacity: 1; }
+    45%  { opacity: 1; }
+    100% { opacity: 0; }
   }
 
   /* ===== Сцена после вспышки (глаза открываются) ===== */
@@ -424,31 +432,16 @@
 
   function showLine(el, html) {
     el.innerHTML = html;
-    try {
-      el.animate(
-        [
-          { opacity: 0, transform: 'scale(1.25)', filter: 'blur(10px)', letterSpacing: '14px' },
-          { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)', letterSpacing: '2px' }
-        ],
-        { duration: 1100, easing: 'ease', fill: 'forwards' }
-      );
-    } catch (e) {
-      el.style.opacity = '1';
-    }
+    el.style.filter = 'blur(12px)';
+    el.classList.add('visible');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => { el.style.filter = 'blur(0px)'; });
+    });
   }
 
   function hideLine(el) {
-    try {
-      el.animate(
-        [
-          { opacity: 1, filter: 'blur(0px)' },
-          { opacity: 0, transform: 'scale(.94)', filter: 'blur(8px)' }
-        ],
-        { duration: 800, easing: 'ease', fill: 'forwards' }
-      );
-    } catch (e) {
-      el.style.opacity = '0';
-    }
+    el.classList.remove('visible');
+    el.style.filter = 'blur(8px)';
   }
 
   /* ============================================================
@@ -463,40 +456,34 @@
     }
   }
 
+  async function speak(el, html, ms) {
+    try { whisper(); } catch (e) {}
+    showLine(el, html);
+    await wait(ms);
+    hideLine(el);
+    await wait(900);
+  }
+
   async function playCutscene() {
-    const l1 = $('line1'), l2 = $('line2'), l3 = $('line3'), l4 = $('line4');
     vignette.classList.add('on');
 
     // 1. "ты проиграл.."
-    whisper();
-    showLine(l1, '???: ты проиграл..');
-    await wait(3000);
-    hideLine(l1);
-    await wait(900);
+    await speak($('line1'), '???: ты проиграл..', 3000);
 
     // 2. "ты должен расплатиться..."
-    whisper();
-    showLine(l2, '???: ты должен расплатиться...');
-    await wait(3000);
-    hideLine(l2);
-    await wait(900);
+    await speak($('line2'), '???: ты должен расплатиться...', 3000);
 
     // 3. "эх ты," + мерцающий неразборчивый текст
-    whisper();
-    showLine(l3, '???: эх ты, <span class="glitch"></span>');
-    const glitchSpan = l3.querySelector('.glitch');
-    const stopAt = Date.now() + 3000;
-    garbleLoop(glitchSpan, stopAt);
+    try { whisper(); } catch (e) {}
+    showLine($('line3'), '???: эх ты, <span class="glitch"></span>');
+    garbleLoop($('line3').querySelector('.glitch'), Date.now() + 3000);
     await wait(3000);
-    hideLine(l3);
+    hideLine($('line3'));
     await wait(900);
 
     // 4. "Удачи тебе!"
-    whisper();
-    showLine(l4, '???: Удачи тебе!');
-    await wait(3000);
-    hideLine(l4);
-    await wait(1200);
+    await speak($('line4'), '???: Удачи тебе!', 3000);
+    await wait(300);
 
     // Белая вспышка
     finished = true;
