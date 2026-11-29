@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ты Проиграл</title>
+<title>Your Last Nightmare</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -38,29 +38,6 @@
     text-shadow: 0 0 12px rgba(160, 0, 0, .55), 0 0 40px rgba(120, 0, 0, .35);
     opacity: 0;
     pointer-events: none;
-  }
-
-  .line.show  { animation: lineIn 1.1s ease forwards; }
-  .line.hide  { animation: lineOut .8s ease forwards; }
-
-  @keyframes lineIn {
-    0%   { opacity: 0; transform: scale(1.25); filter: blur(10px); letter-spacing: 14px; }
-    60%  { opacity: 1; }
-    100% { opacity: 1; transform: scale(1); filter: blur(0); letter-spacing: 2px; }
-  }
-  @keyframes lineOut {
-    0%   { opacity: 1; filter: blur(0); }
-    100% { opacity: 0; filter: blur(8px); transform: scale(.94); }
-  }
-
-  /* Лёгкое дрожание текста */
-  .line.show { animation: lineIn 1.1s ease forwards, tremble 4s ease-in-out .2s infinite; }
-
-  @keyframes tremble {
-    0%, 100% { transform: translate(0, 0); }
-    25% { transform: translate(.7px, -.5px); }
-    50% { transform: translate(-.6px, .4px); }
-    75% { transform: translate(.4px, .6px); }
   }
 
   /* Неразборчивый мерцающий текст */
@@ -202,16 +179,11 @@
     gap: 18px;
     cursor: pointer;
   }
-  #startScreen .title {
-    color: #9a9a9a;
-    font-size: clamp(26px, 5vw, 52px);
-    letter-spacing: 6px;
-    animation: pulse 2.4s ease-in-out infinite;
-  }
   #startScreen .hint {
-    color: #555;
-    font-size: clamp(12px, 1.8vw, 16px);
-    letter-spacing: 3px;
+    color: #9a9a9a;
+    font-size: clamp(18px, 3vw, 30px);
+    letter-spacing: 4px;
+    animation: pulse 2.4s ease-in-out infinite;
   }
   @keyframes pulse {
     0%, 100% { opacity: .45; }
@@ -261,7 +233,6 @@
 
   <!-- Стартовый экран (нужен клик, чтобы браузер разрешил звук) -->
   <div id="startScreen">
-    <div class="title">Т Ы &nbsp; П Р О И Г Р А Л</div>
     <div class="hint">нажми, чтобы начать</div>
   </div>
 
@@ -453,14 +424,31 @@
 
   function showLine(el, html) {
     el.innerHTML = html;
-    el.classList.remove('hide');
-    void el.offsetWidth; // перезапуск анимации
-    el.classList.add('show');
+    try {
+      el.animate(
+        [
+          { opacity: 0, transform: 'scale(1.25)', filter: 'blur(10px)', letterSpacing: '14px' },
+          { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)', letterSpacing: '2px' }
+        ],
+        { duration: 1100, easing: 'ease', fill: 'forwards' }
+      );
+    } catch (e) {
+      el.style.opacity = '1';
+    }
   }
 
   function hideLine(el) {
-    el.classList.remove('show');
-    el.classList.add('hide');
+    try {
+      el.animate(
+        [
+          { opacity: 1, filter: 'blur(0px)' },
+          { opacity: 0, transform: 'scale(.94)', filter: 'blur(8px)' }
+        ],
+        { duration: 800, easing: 'ease', fill: 'forwards' }
+      );
+    } catch (e) {
+      el.style.opacity = '0';
+    }
   }
 
   /* ============================================================
@@ -514,6 +502,7 @@
     finished = true;
     vignette.classList.remove('on');
     cutsceneGone();
+    $('cutscene').style.display = 'none';
     $('flash').classList.add('go');
     flashSound();
     stopAmbient(1.5);
@@ -554,6 +543,7 @@
     });
     $('flash').classList.add('go');
     cutsceneGone();
+    $('cutscene').style.display = 'none';
     setTimeout(openEyes, 500);
   }
 
@@ -569,8 +559,12 @@
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
 
     startScreen.classList.add('gone');
-    startAmbient();
     setTimeout(playCutscene, 1200);
+    try {
+      startAmbient();
+    } catch (e) {
+      audioCtx = null;
+    }
   }, { once: true });
 
   skipBtn.addEventListener('click', skipAll);
