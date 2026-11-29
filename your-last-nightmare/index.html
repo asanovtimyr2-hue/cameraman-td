@@ -35,7 +35,10 @@
   #world.open { opacity: 1; filter: blur(0px) brightness(1); }
 
   /* ===== Комната: лампа, стол, картина, руки ===== */
-  #room { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  #room {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    transform-origin: 50% 50%;
+  }
 
   #lampCord {
     position: absolute; top: 0; left: 50%; width: 3px; margin-left: -1px;
@@ -87,19 +90,28 @@
   #portrait { display: block; width: 200px; height: 140px; }
 
   .hand {
-    position: absolute; bottom: -26vh; width: 150px; height: 230px;
+    position: absolute; top: 130%; width: 150px; height: 230px;
     opacity: 0; z-index: 5;
-    transition: bottom 2s ease, opacity 2s ease;
+    transition: top 2s ease, opacity 2s ease;
   }
-  .hand.up { bottom: 15vh; opacity: .92; }
-  #handL { left: 50%; margin-left: -205px; }
-  #handR { left: 50%; margin-left: 55px; }
+  .hand.up { top: 63vh; opacity: .9; }
+  .hand.hold {
+    top: 48vh; opacity: .95;
+    transition: top 2.6s ease, opacity 1s ease;
+  }
+  #handL { left: 50%; margin-left: -210px; }
+  #handR { left: 50%; margin-left: 60px; }
 
   /* ===== Пугающие эффекты и затемнение ===== */
   #fearVignette {
     z-index: 9; pointer-events: none;
     background: radial-gradient(ellipse at center, rgba(0,0,0,0) 26%, rgba(0,0,0,.97) 92%);
     opacity: 0; transition: opacity 1s ease;
+  }
+  #fearVignette.active { animation: fearBreathe 1.5s ease-in-out infinite; }
+  @keyframes fearBreathe {
+    0%, 100% { opacity: .8; }
+    50%      { opacity: 1; }
   }
   #fearPulse {
     z-index: 9; pointer-events: none;
@@ -157,7 +169,8 @@
     position: absolute;
     left: 0;
     width: 100%;
-    top: 42%;
+    top: 50%;
+    transform: translateY(-50%);
     text-align: center;
     font-size: 40px;
     color: #eaeaea;
@@ -237,7 +250,10 @@
     z-index: 40;
     background: #000;
     text-align: center;
-    padding-top: 38vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
   }
   #startTitle {
@@ -409,6 +425,8 @@
   var garbleTimer = null;
   var shakeTimer = null;
   var pulseTimer = null;
+  var whisperTimer = null;
+  var glitchTimer = null;
   var heartTimer = null;
   var heartRate = 950;
   var sceneAudio = [];
@@ -631,13 +649,72 @@
     beatAt(t + 0.3, vol * 0.65);
   }
 
+  function fearFlash(v) {
+    var fp = $('fearPulse');
+    fp.style.opacity = v;
+    setTimeout(function () {
+      if (!roomEnded) fp.style.opacity = '0';
+    }, 120);
+  }
+
   function startHeart() {
     function beat() {
       if (finished || roomEnded) return;
-      try { heartThump(0.5); } catch (e) {}
+      try { heartThump(0.55); fearFlash(0.26); } catch (e) {}
       heartTimer = setTimeout(beat, heartRate);
     }
     beat();
+  }
+
+  function whisperBurst() {
+    if (!audioCtx) return;
+    var ctx = audioCtx;
+    var t = ctx.currentTime;
+    var src = ctx.createBufferSource();
+    src.buffer = makeNoiseBuffer(ctx, 1);
+    var bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 6;
+    bp.frequency.setValueAtTime(800 + Math.random() * 1500, t);
+    bp.frequency.exponentialRampToValueAtTime(300 + Math.random() * 800, t + 0.8);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.05 + Math.random() * 0.05, t + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(ctx.destination);
+    src.start(t);
+  }
+
+  function screech() {
+    if (!audioCtx) return;
+    var ctx = audioCtx;
+    var t = ctx.currentTime;
+    var freqs = [1380, 1450];
+    for (var i = 0; i < freqs.length; i++) {
+      var o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(freqs[i], t);
+      o.frequency.linearRampToValueAtTime(freqs[i] * 1.8, t + 0.9);
+      var vib = ctx.createOscillator();
+      vib.frequency.value = 28;
+      var vg = ctx.createGain();
+      vg.gain.value = 60;
+      vib.connect(vg);
+      vg.connect(o.frequency);
+      vib.start(t);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.09, t + 0.3);
+      g.gain.linearRampToValueAtTime(0.0001, t + 0.95);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(t);
+      o.stop(t + 1);
+      vib.stop(t + 1);
+      sceneAudio.push(o, vib);
+    }
   }
 
   function tensionRiser() {
@@ -823,31 +900,37 @@
       var f = $('frame');
       f.style.top = '50%';
       f.style.marginTop = '-70px';
-      f.style.transform = 'rotateX(0deg) scale(1.55)';
-    }, 3200);
+      f.style.transform = 'rotateX(0deg) scale(1.35)';
+      $('handL').className = 'hand hold';
+      $('handR').className = 'hand hold';
+    }, 3400);
 
     setTimeout(function () {
       if (token !== sceneToken) return;
       startZoom(token);
-    }, 6600);
+    }, 7000);
   }
 
   function startZoom(token) {
-    var f = $('frame');
-    f.style.transition = 'transform 8s linear, filter 8s ease';
-    f.style.transform = 'rotateX(0deg) scale(3.4)';
-    f.style.filter = 'blur(1.5px) contrast(1.15)';
+    var room = $('room');
+    room.style.transition = 'transform 8s linear, filter 8s ease';
+    room.style.transform = 'scale(3.4)';
+    room.style.filter = 'blur(2px) contrast(1.1)';
 
     var fv = $('fearVignette');
-    fv.style.transition = 'opacity 8s linear';
+    fv.style.transition = 'opacity 3s ease';
     fv.style.opacity = '1';
+    setTimeout(function () {
+      if (token !== sceneToken) return;
+      fv.className = 'layer active';
+    }, 2500);
 
     try { startHeart(); tensionRiser(); } catch (e) {}
 
     shakeTimer = setInterval(function () {
       if (token !== sceneToken) { clearInterval(shakeTimer); return; }
       var amp = Math.min(2 + (Date.now() % 8000) / 8000 * 7, 9);
-      $('room').style.transform = 'translate(' +
+      $('world').style.transform = 'translate(' +
         ((Math.random() * 2 - 1) * amp).toFixed(1) + 'px,' +
         ((Math.random() * 2 - 1) * amp).toFixed(1) + 'px)';
     }, 60);
@@ -857,6 +940,34 @@
       $('fearPulse').style.opacity = (0.08 + Math.random() * 0.3).toFixed(2);
       setTimeout(function () { $('fearPulse').style.opacity = '0'; }, 90 + Math.random() * 140);
     }, 430);
+
+    whisperTimer = setInterval(function () {
+      if (token !== sceneToken) { clearInterval(whisperTimer); return; }
+      if (Math.random() < 0.8) { try { whisperBurst(); } catch (e) {} }
+    }, 1300);
+
+    glitchTimer = setInterval(function () {
+      if (token !== sceneToken) { clearInterval(glitchTimer); return; }
+      if (Math.random() < 0.65) {
+        var fr = $('frame');
+        fr.style.transition = 'filter 0.06s linear';
+        fr.style.filter = 'invert(1) contrast(1.4) blur(1px)';
+        setTimeout(function () {
+          if (token !== sceneToken) return;
+          fr.style.transition = 'filter 0.3s ease';
+          fr.style.filter = 'blur(1px) contrast(1.25) saturate(1.2)';
+        }, 60 + Math.random() * 90);
+      }
+    }, 950);
+
+    setTimeout(function () {
+      if (token !== sceneToken) return;
+      try { screech(); } catch (e) {}
+      fearFlash(0.45);
+      setTimeout(function () {
+        if (token === sceneToken) fearFlash(0.5);
+      }, 260);
+    }, 7300);
 
     setTimeout(function () {
       if (token !== sceneToken) return;
@@ -884,10 +995,18 @@
     if (garbleTimer) { clearInterval(garbleTimer); garbleTimer = null; }
     if (shakeTimer) clearInterval(shakeTimer);
     if (pulseTimer) clearInterval(pulseTimer);
+    if (whisperTimer) clearInterval(whisperTimer);
+    if (glitchTimer) clearInterval(glitchTimer);
     if (heartTimer) clearTimeout(heartTimer);
     try { stopAllAudio(); } catch (e) {}
     $('room').style.transform = 'none';
-    $('fearVignette').style.opacity = '0';
+    $('room').style.filter = 'none';
+    $('world').style.transform = 'none';
+    $('frame').style.filter = 'none';
+    $('frame').style.transition = '';
+    var fv = $('fearVignette');
+    fv.className = 'layer';
+    fv.style.opacity = '0';
     $('fearPulse').style.opacity = '0';
     $('flash').className = 'layer';
     vignette.className = 'layer';
