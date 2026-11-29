@@ -425,42 +425,45 @@ const RARITY_ORDER = ['common', 'rare', 'epic', 'legendary', 'mythic'];
 
 /* w — личный вес сладости внутри своей редкости: чем меньше, тем реже она выпадает среди «соседей» */
 const SWEETS = [
-  { id: 'gum',      name: 'Жвачка «Бабл»',            rarity: 'common',    price: 5,     w: 1.2 },
-  { id: 'lolli',    name: 'Леденец-спираль',          rarity: 'common',    price: 6,     w: 1.0 },
-  { id: 'iris',     name: 'Ириска «Золотце»',         rarity: 'common',    price: 7,     w: 0.8 },
-  { id: 'jelly',    name: 'Желейный кубик',           rarity: 'common',    price: 8,     w: 0.6 },
-  { id: 'marsh',    name: 'Маршмеллоу',               rarity: 'common',    price: 9,     w: 0.5 },
-  { id: 'lemon',    name: 'Лимонная долька',          rarity: 'common',    price: 10,    w: 0.4 },
-  { id: 'taffy',    name: 'Тянучка «Тян-Тян»',        rarity: 'common',    price: 12,    w: 0.3 },
-  { id: 'choco',    name: 'Шоколадка «Какао-Кинг»',   rarity: 'rare',      price: 35,    w: 1.2 },
-  { id: 'wafer',    name: 'Вафля-люкс',               rarity: 'rare',      price: 40,    w: 1.0 },
-  { id: 'shake',    name: 'Милкшейк «Ягодный»',       rarity: 'rare',      price: 45,    w: 0.8 },
-  { id: 'praline',  name: 'Пралине «Трюфель»',        rarity: 'rare',      price: 55,    w: 0.6 },
-  { id: 'worm',     name: 'Желейный червячок',        rarity: 'rare',      price: 60,    w: 0.5 },
-  { id: 'bar',      name: 'Батончик «Космос»',        rarity: 'rare',      price: 70,    w: 0.4 },
-  { id: 'cupcake',  name: 'Капкейк-король',           rarity: 'epic',      price: 250,   w: 1.2 },
-  { id: 'donut',    name: 'Пончосик Глазастик',       rarity: 'epic',      price: 280,   w: 1.0 },
-  { id: 'macaron',  name: 'Макарун «Лаванда»',        rarity: 'epic',      price: 320,   w: 0.8 },
-  { id: 'beze',     name: 'Безе-облако',              rarity: 'epic',      price: 350,   w: 0.6 },
-  { id: 'lukum',    name: 'Рахат-лукум «Розовый сад»',rarity: 'epic',      price: 420,   w: 0.5 },
-  { id: 'egg',      name: 'Сюрприз-яйцо',             rarity: 'epic',      price: 500,   w: 0.4 },
-  { id: 'cake',     name: 'Торт «Желейный шторм»',    rarity: 'legendary', price: 1600,  w: 1.2 },
-  { id: 'goldcar',  name: 'Золотая карамель',         rarity: 'legendary', price: 2000,  w: 1.0 },
-  { id: 'medovik',  name: 'Медовик «Гигант»',         rarity: 'legendary', price: 2400,  w: 0.7 },
-  { id: 'rainbowcake', name: 'Радужный торт',         rarity: 'legendary', price: 3000,  w: 0.5 },
-  { id: 'grail',    name: 'Сладкий Грааль',           rarity: 'mythic',    price: 12000, w: 1.2 },
-  { id: 'star',     name: 'Звезда «Млечный путь»',    rarity: 'mythic',    price: 25000, w: 0.5 }
+  { id: 'gum',      name: 'Жвачка «Бабл»',            rarity: 'common',    price: 10,    w: 1.2 },
+  { id: 'lolli',    name: 'Леденец-спираль',          rarity: 'common',    price: 12,    w: 1.0 },
+  { id: 'iris',     name: 'Ириска «Золотце»',         rarity: 'common',    price: 14,    w: 0.8 },
+  { id: 'jelly',    name: 'Желейный кубик',           rarity: 'common',    price: 16,    w: 0.6 },
+  { id: 'marsh',    name: 'Маршмеллоу',               rarity: 'common',    price: 18,    w: 0.5 },
+  { id: 'lemon',    name: 'Лимонная долька',          rarity: 'common',    price: 20,    w: 0.4 },
+  { id: 'taffy',    name: 'Тянучка «Тян-Тян»',        rarity: 'common',    price: 24,    w: 0.3 },
+  { id: 'choco',    name: 'Шоколадка «Какао-Кинг»',   rarity: 'rare',      price: 70,    w: 1.2 },
+  { id: 'wafer',    name: 'Вафля-люкс',               rarity: 'rare',      price: 80,    w: 1.0 },
+  { id: 'shake',    name: 'Милкшейк «Ягодный»',       rarity: 'rare',      price: 90,    w: 0.8 },
+  { id: 'praline',  name: 'Пралине «Трюфель»',        rarity: 'rare',      price: 110,   w: 0.6 },
+  { id: 'worm',     name: 'Желейный червячок',        rarity: 'rare',      price: 120,   w: 0.5 },
+  { id: 'bar',      name: 'Батончик «Космос»',        rarity: 'rare',      price: 140,   w: 0.4 },
+  { id: 'cupcake',  name: 'Капкейк-король',           rarity: 'epic',      price: 500,   w: 1.2 },
+  { id: 'donut',    name: 'Пончосик Глазастик',       rarity: 'epic',      price: 560,   w: 1.0 },
+  { id: 'macaron',  name: 'Макарун «Лаванда»',        rarity: 'epic',      price: 640,   w: 0.8 },
+  { id: 'beze',     name: 'Безе-облако',              rarity: 'epic',      price: 700,   w: 0.6 },
+  { id: 'lukum',    name: 'Рахат-лукум «Розовый сад»',rarity: 'epic',      price: 840,   w: 0.5 },
+  { id: 'egg',      name: 'Сюрприз-яйцо',             rarity: 'epic',      price: 1000,  w: 0.4 },
+  { id: 'cake',     name: 'Торт «Желейный шторм»',    rarity: 'legendary', price: 3200,  w: 1.2 },
+  { id: 'goldcar',  name: 'Золотая карамель',         rarity: 'legendary', price: 4000,  w: 1.0 },
+  { id: 'medovik',  name: 'Медовик «Гигант»',         rarity: 'legendary', price: 4800,  w: 0.7 },
+  { id: 'rainbowcake', name: 'Радужный торт',         rarity: 'legendary', price: 6000,  w: 0.5 },
+  { id: 'grail',    name: 'Сладкий Грааль',           rarity: 'mythic',    price: 24000, w: 1.2 },
+  { id: 'star',     name: 'Звезда «Млечный путь»',    rarity: 'mythic',    price: 50000, w: 0.5 }
 ];
 
 const CRATES = [
-  { id: 'box',     name: 'Деревянный ящик',      cost: 15,     unlockAt: 0,      weights: { common: 88, rare: 10, epic: 2,  legendary: 0,   mythic: 0   }, pity: 0  },
-  { id: 'kulek',   name: 'Бумажный кулёк',       cost: 30,     unlockAt: 0,      weights: { common: 78, rare: 20, epic: 2,  legendary: 0,   mythic: 0   }, pity: 0  },
-  { id: 'case',    name: 'Сладкий кейс',         cost: 300,    unlockAt: 0,      weights: { common: 55, rare: 35, epic: 9,  legendary: 1,   mythic: 0   }, pity: 0  },
-  { id: 'gold',    name: 'Золотая шкатулка',     cost: 3000,   unlockAt: 1500,   weights: { common: 30, rare: 40, epic: 24, legendary: 5.5, mythic: 0.5 }, pity: 25 },
-  { id: 'space',   name: 'Космический контейнер',cost: 12000,  unlockAt: 6000,   weights: { common: 20, rare: 30, epic: 32, legendary: 15,  mythic: 3   }, pity: 25 },
-  { id: 'rainbow', name: 'Радужный сейф',        cost: 30000,  unlockAt: 25000,  weights: { common: 10, rare: 30, epic: 40, legendary: 18,  mythic: 2   }, pity: 25 },
-  { id: 'myth',    name: 'Мифический сундук',    cost: 150000, unlockAt: 100000, weights: { common: 4,  rare: 16, epic: 30, legendary: 35,  mythic: 15  }, pity: 20 }
+  { id: 'box',     name: 'Деревянный ящик',      cost: 15,     unlockAt: 0,      weights: { common: 84, rare: 13, epic: 3,  legendary: 0,   mythic: 0   }, pity: 0  },
+  { id: 'kulek',   name: 'Бумажный кулёк',       cost: 30,     unlockAt: 0,      weights: { common: 70, rare: 25, epic: 5,  legendary: 0,   mythic: 0   }, pity: 0  },
+  { id: 'case',    name: 'Сладкий кейс',         cost: 300,    unlockAt: 0,      weights: { common: 48, rare: 36, epic: 13, legendary: 3,   mythic: 0   }, pity: 0  },
+  { id: 'gold',    name: 'Золотая шкатулка',     cost: 3000,   unlockAt: 1500,   weights: { common: 26, rare: 38, epic: 26, legendary: 8,   mythic: 2   }, pity: 25 },
+  { id: 'space',   name: 'Космический контейнер',cost: 12000,  unlockAt: 6000,   weights: { common: 16, rare: 28, epic: 33, legendary: 18,  mythic: 5   }, pity: 25 },
+  { id: 'rainbow', name: 'Радужный сейф',        cost: 30000,  unlockAt: 25000,  weights: { common: 8,  rare: 27, epic: 40, legendary: 20,  mythic: 5   }, pity: 25 },
+  { id: 'myth',    name: 'Мифический сундук',    cost: 150000, unlockAt: 100000, weights: { common: 3,  rare: 13, epic: 29, legendary: 38,  mythic: 17  }, pity: 20 },
+  { id: 'free',    name: 'Бесплатный кулёк',     cost: 0,      unlockAt: 0,      weights: { common: 88, rare: 10, epic: 2,  legendary: 0,   mythic: 0   }, pity: 0, free: true, cooldown: 60000 }
 ];
+
+const minCrateCost = Math.min(...CRATES.filter(c => !c.free).map(c => c.cost));
 
 const BUILDINGS = [
   { id: 'kiosk',   name: 'Ларёк',   baseCost: 200,    baseIncome: 2,   costMult: 1.5, desc: 'Продажа сладостей у школы.' },
@@ -806,6 +809,7 @@ const defaultState = () => ({
   pity: {},
   log: [],
   autoroll: false,
+  freeAt: 0,
   lastSeen: Date.now()
 });
 
@@ -988,10 +992,17 @@ function startRoll() {
   const crate = crateById(openCrateId);
   if (!crate) return;
   const n = rollsPerSpin();
-  if (state.jelly < crate.cost * n) { toast('Не хватает желеек! Нужно ' + fmt(crate.cost * n)); return; }
 
-  state.jelly -= crate.cost * n;
-  state.stats.spent += crate.cost * n;
+  /* бесплатный крейт: доступен, когда желеек меньше стоимости самого дешёвого, с перезарядкой */
+  if (crate.free) {
+    const remain = (state.freeAt || 0) - Date.now();
+    if (remain > 0) { toast('Бесплатный кулёк перезаряжается: ' + Math.ceil(remain / 1000) + ' сек'); return; }
+  } else if (state.jelly < crate.cost * n) { toast('Не хватает желеек! Нужно ' + fmt(crate.cost * n)); return; }
+
+  if (crate.cost > 0) {
+    state.jelly -= crate.cost * n;
+    state.stats.spent += crate.cost * n;
+  }
   spinning = true;
   el('rollBtn').disabled = true;
 
@@ -1041,6 +1052,12 @@ function startRoll() {
     if (state.log.length > 10) state.log.length = 10;
     if (!state.stats.best || best.price > sweetById(state.stats.best).price) state.stats.best = best.id;
 
+    if (crate.free) {
+      state.freeAt = Date.now() + crate.cooldown;
+      el('rollBtn').disabled = true;
+      el('rollBtn').textContent = 'Перезарядка...';
+    }
+
     showDrop(winners, best);
     winSound(best.rarity);
     renderInventory(); renderStats(); renderLog(); renderCrates(); renderHeader();
@@ -1077,7 +1094,9 @@ function openCrate(id) {
 
   el('modalArt').innerHTML = ART[c.id].replace('<svg ', '<svg width="110" height="110" ');
   el('modalName').textContent = c.name;
-  el('modalCost').textContent = fmt(c.cost) + ' желеек за крутку';
+  el('modalCost').textContent = c.cost > 0
+    ? fmt(c.cost) + ' желеек за крутку'
+    : 'Бесплатно · перезарядка ' + Math.round(c.cooldown / 1000) + ' сек';
 
   const w = effWeights(c);
   const total = RARITY_ORDER.reduce((a, r) => a + w[r], 0);
@@ -1121,6 +1140,13 @@ function closeCrate() {
 function updateRollUI() {
   const c = crateById(openCrateId);
   if (!c) return;
+  if (c.cost === 0) {
+    const remain = (state.freeAt || 0) - Date.now();
+    el('rollBtn').textContent = remain > 0 ? 'Жди ' + Math.ceil(remain / 1000) + ' сек' : 'Крутить (бесплатно)';
+    el('rollBtn').disabled = remain > 0;
+    el('multiBadge').textContent = '';
+    return;
+  }
   const n = rollsPerSpin();
   el('rollBtn').textContent = 'Крутить (' + fmt(c.cost * n) + ')';
   el('multiBadge').textContent = n > 1 ? '×' + n + ' вкушняшки за крутку' : '';
@@ -1139,14 +1165,18 @@ function renderCrates() {
   const list = el('crateList');
   list.innerHTML = '';
   for (const c of CRATES) {
+    /* бесплатный крейт появляется, только когда желеек меньше стоимости самого дешёвого */
+    if (c.free && state.jelly >= minCrateCost) continue;
     const seen = state.jelly >= c.unlockAt || state.stats.spent >= c.cost;
     const div = document.createElement('div');
     div.className = 'crate' + (seen ? '' : ' locked');
     div.innerHTML =
       '<div style="width:64px;height:64px;margin:0 auto">' + (seen ? ART[c.id] : ART.kulek) + '</div>' +
       '<div class="cname">' + (seen ? c.name : 'Секретный крейт') + '</div>' +
-      '<div class="ccost">' + fmt(c.cost) + ' желеек</div>' +
-      '<div class="cchance">' + (seen ? 'Нажми, чтобы открыть' : 'Откроется от ' + fmt(c.unlockAt) + ' желеек') + '</div>';
+      '<div class="ccost">' + (c.cost > 0 ? fmt(c.cost) + ' желеек' : 'Бесплатно') + '</div>' +
+      '<div class="cchance">' + (c.free
+        ? 'Выручайка: доступен, когда желеек меньше ' + fmt(minCrateCost) + ' (перезарядка ' + Math.round(c.cooldown / 1000) + ' сек)'
+        : (seen ? 'Нажми, чтобы открыть' : 'Откроется от ' + fmt(c.unlockAt) + ' желеек')) + '</div>';
     if (seen) {
       div.addEventListener('click', () => openCrate(c.id));
     }
@@ -1351,7 +1381,16 @@ setInterval(() => {
   if (el('menu') && !el('menu').classList.contains('hide')) return; /* в меню игра стоит на паузе */
   const inc = incomePerSec();
   if (inc > 0) { state.jelly += inc * 0.2; state.stats.earned += inc * 0.2; renderHeader(); }
-  if (state.autoroll && !spinning && openCrateId) startRoll();
+  /* живой таймер бесплатного крейта */
+  if (openCrateId && !spinning) {
+    const c = crateById(openCrateId);
+    if (c && c.cost === 0) updateRollUI();
+  }
+  if (state.autoroll && !spinning && openCrateId) {
+    const c = crateById(openCrateId);
+    const onCd = c && c.cost === 0 && (state.freeAt || 0) > Date.now();
+    if (!onCd) startRoll();
+  }
 }, 200);
 
 setInterval(save, 5000);
