@@ -139,6 +139,24 @@
   }
   #skip:hover { opacity: 1; color: #ccc; border-color: #777; }
 
+  /* ===== Кнопка полного экрана ===== */
+  #fsBtn {
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    z-index: 45;
+    background: transparent;
+    color: #666;
+    border: 1px solid #333;
+    padding: 6px 14px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: .5;
+  }
+  #fsBtn:hover { opacity: 1; color: #ccc; border-color: #777; }
+
   /* ===== Стартовый экран ===== */
   #startScreen {
     z-index: 40;
@@ -217,6 +235,7 @@
   <div id="flash" class="layer"></div>
 
   <button id="skip">ПРОПУСТИТЬ &#9656;</button>
+  <button id="fsBtn" title="Полный экран (F)">&#9974; Полный экран</button>
 
   <!-- Стартовый экран (нужен клик, чтобы браузер разрешил звук) -->
   <div id="startScreen" class="layer">
@@ -498,6 +517,31 @@
     }, 3000);
   }
 
+  /* ============================================================
+     ПОЛНЫЙ ЭКРАН
+     ============================================================ */
+  function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement ||
+              document.mozFullScreenElement || document.msFullscreenElement);
+  }
+
+  function requestFullscreen() {
+    var el = document.documentElement;
+    var fn = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+    if (fn) { try { fn.call(el); } catch (e) {} }
+  }
+
+  function exitFullscreen() {
+    var fn = document.exitFullscreen || document.webkitExitFullscreen ||
+             document.mozCancelFullScreen || document.msExitFullscreen;
+    if (fn) { try { fn.call(document); } catch (e) {} }
+  }
+
+  function toggleFullscreen() {
+    if (isFullscreen()) exitFullscreen();
+    else requestFullscreen();
+  }
+
   function skipAll() {
     if (finished) return;
     sceneToken++;
@@ -513,6 +557,7 @@
     if (finished) return;
     sceneToken++;
     startScreen.className = 'layer gone';
+    requestFullscreen();
     finished = false;
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -528,6 +573,16 @@
   };
 
   skipBtn.onclick = skipAll;
+  $('fsBtn').onclick = toggleFullscreen;
+
+  document.onkeydown = function (e) {
+    e = e || window.event;
+    var key = e.key || e.keyCode;
+    if (key === 'f' || key === 'F' || key === 'а' || key === 'А' || key === 70) {
+      if (e.target && (e.target.tagName === 'BUTTON')) return;
+      toggleFullscreen();
+    }
+  };
 })();
 </script>
 </body>
