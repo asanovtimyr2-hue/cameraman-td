@@ -185,7 +185,29 @@
     to   { transform: translateY(-3px) rotate(1.5deg); }
   }
 
-  #bunkerDoorWrap { position: absolute; right: 3%; top: 50%; margin-top: -120px; width: 240px; height: 240px; }
+  /* ===== Пробуждение от первого лица ===== */
+  #fpWake { z-index: 12; background: #050403; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
+  #fpWake.on { opacity: 1; }
+  #fpWake.gone { opacity: 0; }
+  #fpView { position: absolute; top: 0; left: 0; width: 100%; height: 100%; filter: blur(9px) brightness(.5); transition: filter 2.6s ease; }
+  #fpWake.focus #fpView { filter: blur(0) brightness(1); }
+  .fpBoard { position: absolute; top: 7%; left: 30%; width: 40%; height: 20%; background: #142015; border: 5px solid #3a2c18; border-radius: 4px; color: rgba(220,215,190,.5); font-size: 20px; letter-spacing: 6px; text-align: center; padding-top: 3.5%; font-family: Georgia, 'Times New Roman', serif; }
+  .fpLampGlow { position: absolute; top: 0; left: 34%; width: 32%; height: 20%; background: radial-gradient(ellipse at 50% 0%, rgba(255,230,160,.3), rgba(0,0,0,0) 70%); }
+  .fpDesk { position: absolute; left: -4%; bottom: -4%; width: 108%; height: 34%; background: linear-gradient(#4a3620, #2c1f10); border-top: 6px solid #5c452a; box-shadow: 0 -10px 40px rgba(0,0,0,.6); }
+  .fpHand { position: absolute; bottom: 7%; width: 92px; height: 62px; background: radial-gradient(ellipse at 50% 40%, #c9a179, #a97f58); border-radius: 45% 45% 40% 40%; box-shadow: 0 6px 14px rgba(0,0,0,.5); opacity: 0; transition: opacity 1.4s ease; }
+  #fpWake.focus .fpHand { opacity: .92; }
+
+  /* ===== Декор комнат ===== */
+  .window { position: absolute; top: 5%; width: 11%; height: 20%; background: linear-gradient(#1a2438, #0f1626); border: 5px solid #3a2c18; border-radius: 3px; box-shadow: 0 0 26px rgba(90,120,180,.14); }
+  .winBar { position: absolute; background: #3a2c18; }
+  .winBar.h { left: 0; top: 48%; width: 100%; height: 4px; }
+  .winBar.v { left: 48%; top: 0; width: 4px; height: 100%; }
+  .ceilLamp { position: absolute; top: 0; width: 3px; height: 7%; background: #2c2c33; z-index: 1; }
+  .ceilBulb { position: absolute; top: 6.6%; width: 34px; height: 16px; margin-left: -17px; background: #ffe9a8; border-radius: 0 0 16px 16px; box-shadow: 0 0 34px 14px rgba(255,220,140,.22); z-index: 1; }
+  .poster { position: absolute; top: 8%; width: 8%; height: 14%; background: #cfc7b4; border: 3px solid #3a2c18; opacity: .75; transform: rotate(-2deg); background-image: repeating-linear-gradient(0deg, transparent 0, transparent 7px, rgba(60,45,25,.45) 7px, rgba(60,45,25,.45) 9px); }
+  .pipe { position: absolute; top: 29%; left: 0; width: 100%; height: 1.8%; background: linear-gradient(#3a3a41, #202027); border-radius: 2px; }
+
+  #bunkerDoorWrap { position: absolute; left: 50%; top: 50%; margin-left: -120px; margin-top: -120px; width: 240px; height: 240px; }
 
   .caution {
     position: absolute; right: 0; top: 76%; width: 26%; height: 7%;
@@ -221,8 +243,13 @@
     from { opacity: 0; transform: translateY(9px); filter: blur(4px); }
     to   { opacity: 1; transform: translateY(0);  filter: blur(0); }
   }
-  #dlgName { font-size: 20px; letter-spacing: 2px; margin-bottom: 6px; color: #d8b46a; }
-  #dlgText { color: #e5ddc9; font-size: 19px; letter-spacing: 1px; }
+  #dlgName { font-size: 22px; letter-spacing: 3px; margin-bottom: 6px; }
+  #dlgText { color: #e5ddc9; font-size: 19px; letter-spacing: 1px; font-family: Georgia, 'Times New Roman', serif; }
+  .shimmer-name { animation: nameGlow 2.4s ease-in-out infinite; }
+  @keyframes nameGlow {
+    0%, 100% { color: #a8863f; text-shadow: 0 0 6px rgba(255, 220, 140, .2); }
+    50% { color: #ffe9a8; text-shadow: 0 0 16px rgba(255, 220, 140, .75); }
+  }
 
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     .shimmer-name {
@@ -272,9 +299,10 @@
     transform: translateY(-50%);
     text-align: center;
     font-size: 40px;
-    color: #eaeaea;
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #e8e2d2;
     letter-spacing: 2px;
-    text-shadow: 0 0 12px rgba(160, 0, 0, .55), 0 0 40px rgba(120, 0, 0, .35);
+    text-shadow: 0 0 14px rgba(160, 0, 0, .6), 0 0 44px rgba(120, 0, 0, .4), 0 2px 3px rgba(0, 0, 0, .9);
     opacity: 0;
     filter: blur(0px);
     transition: opacity 1.1s ease, filter 1.1s ease;
@@ -355,12 +383,45 @@
     justify-content: center;
     cursor: pointer;
   }
+  #titleWrap { position: relative; margin-bottom: 30px; }
   #startTitle {
-    color: #cfcfcf;
+    color: #b3161a;
     font-size: 40px;
     letter-spacing: 8px;
-    margin-bottom: 26px;
-    filter: drop-shadow(0 0 18px rgba(255, 60, 60, .35));
+    text-shadow: 0 0 10px rgba(160, 10, 10, .8), 0 0 28px rgba(120, 0, 0, .55), 0 2px 0 #4a0000;
+    animation: titleFlicker 3.4s linear infinite;
+  }
+  @keyframes titleFlicker {
+    0%, 100% { opacity: 1; }
+    7%  { opacity: .72; }
+    8%  { opacity: 1; }
+    41% { opacity: .85; }
+    42% { opacity: 1; }
+    73% { opacity: .65; }
+    74% { opacity: 1; }
+  }
+  #bloodSplats {
+    position: absolute; top: -34%; left: 50%; margin-left: -190px; width: 380px; height: 150px;
+    background:
+      radial-gradient(ellipse 60px 30px at 20% 42%, rgba(122, 8, 10, .5), rgba(0, 0, 0, 0) 70%),
+      radial-gradient(ellipse 42px 24px at 74% 30%, rgba(122, 8, 10, .45), rgba(0, 0, 0, 0) 70%),
+      radial-gradient(ellipse 28px 18px at 54% 78%, rgba(122, 8, 10, .42), rgba(0, 0, 0, 0) 70%),
+      radial-gradient(ellipse 20px 13px at 90% 66%, rgba(122, 8, 10, .4), rgba(0, 0, 0, 0) 70%);
+    pointer-events: none;
+  }
+  .drip {
+    position: absolute; top: 86%; width: 5px; height: 20px; border-radius: 0 0 4px 4px;
+    background: linear-gradient(#8f0f12, #5c0507);
+    animation: dripGrow 4.5s ease-in-out infinite;
+  }
+  .drip::after {
+    content: '';
+    position: absolute; left: 50%; bottom: -8px; margin-left: -5px;
+    width: 10px; height: 10px; border-radius: 50%; background: #6e080b;
+  }
+  @keyframes dripGrow {
+    0%, 100% { height: 8px; }
+    55% { height: 30px; }
   }
   #startHint {
     color: #8a8a8a;
@@ -371,14 +432,6 @@
   /* Переливающийся текст (только если браузер умеет градиент по буквам;
      иначе текст остаётся обычным и видимым) */
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    #startTitle {
-      background: linear-gradient(100deg, #9a9a9a 0%, #ffffff 18%, #ff4d4d 38%, #ffd9d9 50%, #ffffff 62%, #7d8cff 82%, #9a9a9a 100%);
-      background-size: 300% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: shimmer 5s linear infinite;
-    }
     #startHint {
       background: linear-gradient(100deg, #6e6e6e 0%, #bdbdbd 25%, #ff8080 50%, #bdbdbd 75%, #6e6e6e 100%);
       background-size: 300% 100%;
@@ -434,7 +487,7 @@
           <circle cx="52" cy="81" r="8.5" fill="#f2cba4"/>
           <path d="M43.5 82 A8.5 8.5 0 0 1 60.5 82 L60.5 78 Q57 73.5 52 73.5 Q47 73.5 43.5 78 Z" fill="#6b4a2a"/>
           <rect x="43" y="80" width="3.5" height="13" rx="1.75" fill="#6b4a2a"/>
-          <rect x="53.5" y="80" width="3.5" height="13" rx="1.75" fill="#6b4a2a"/>
+          <rect x="57" y="79" width="3.5" height="13" rx="1.75" fill="#6b4a2a"/>
           <circle cx="48.5" cy="82" r="1.4" fill="#241d16"/>
           <circle cx="55.5" cy="82" r="1.4" fill="#241d16"/>
           <path d="M48 87 Q52 90.5 56 87" stroke="#a5553f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
@@ -456,7 +509,7 @@
           <circle cx="84.5" cy="79" r="1.6" fill="#241d16"/>
           <circle cx="91.5" cy="79" r="1.6" fill="#241d16"/>
           <path d="M84 84 Q88 87.5 92 84" stroke="#a5553f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-          <path d="M113 78 Q112 60 124 59 Q136 60 135 78 L136 95 L130.5 95 L130.5 77 Q124 70 117.5 77 L117.5 95 L112.5 95 Z" fill="#7a5a33"/>
+          <path d="M109 96 Q108 56 124 56 Q140 56 139 96 L133 96 Q133 70 124 70 Q115 70 115 96 Z" fill="#7a5a33"/>
           <path d="M114 112 L117 89 Q126 85 135 89 L138 112 Z" fill="#7a4a7a"/>
           <rect x="133.5" y="94" width="13" height="5" rx="2.5" fill="#7a4a7a" transform="rotate(12 134 94)"/>
           <circle cx="147.5" cy="98" r="2.8" fill="#f2cba4"/>
@@ -519,6 +572,11 @@
       <div class="desk" style="left:55%;top:56%"></div>
       <div class="chair" style="left:58%;top:67%"></div>
       <div class="doorFrame"></div>
+      <div class="window" style="left:14%"><div class="winBar h"></div><div class="winBar v"></div></div>
+      <div class="window" style="left:76%"><div class="winBar h"></div><div class="winBar v"></div></div>
+      <div class="poster" style="left:47%"></div>
+      <div class="ceilLamp" style="left:50%"></div>
+      <div class="ceilBulb" style="left:50%"></div>
       <div id="roomHints" style="display:none">
         <div class="hintArrow" style="right:10.5%;top:50%"></div>
         <div class="hintArrow" id="playerHint" style="left:64%;top:41%"></div>
@@ -527,6 +585,12 @@
     <div id="corridor" style="display:none">
       <div class="roomWall"></div>
       <div class="roomFloor"></div>
+      <div class="pipe"></div>
+      <div class="ceilLamp" style="left:20%"></div>
+      <div class="ceilBulb" style="left:20%"></div>
+      <div class="ceilLamp" style="left:80%"></div>
+      <div class="ceilBulb" style="left:80%"></div>
+      <div class="poster" style="left:9%;transform:rotate(2deg)"></div>
       <div class="caution"></div>
       <div id="bunkerDoorWrap">
         <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%">
@@ -559,7 +623,7 @@
         </svg>
       </div>
       <div id="npcGroup"></div>
-      <div class="hintArrow" id="npcHint" style="left:44%;top:52%;display:none"></div>
+      <div class="hintArrow" id="npcHint" style="left:50%;top:76%;display:none"></div>
     </div>
     <div id="player">
       <svg viewBox="0 0 60 100" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%">
@@ -580,6 +644,18 @@
         <circle cx="34" cy="16" r="1.4" fill="#241d16"/>
         <path d="M26.5 21.5 Q30 24 33.5 21.5" stroke="#a5553f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
       </svg>
+    </div>
+  </div>
+
+  <!-- Пробуждение от первого лица -->
+  <div id="fpWake" class="layer">
+    <div id="fpView">
+      <div class="roomWall"></div>
+      <div class="fpBoard">АКАДЕМИЯ</div>
+      <div class="fpLampGlow"></div>
+      <div class="fpDesk"></div>
+      <div class="fpHand" style="left:22%"></div>
+      <div class="fpHand" style="right:22%"></div>
     </div>
   </div>
 
@@ -612,7 +688,15 @@
 
   <!-- Стартовый экран (нужен клик, чтобы браузер разрешил звук) -->
   <div id="startScreen" class="layer">
-    <div id="startTitle">Т Ы &nbsp; П Р О И Г Р А Л</div>
+    <div id="titleWrap">
+      <div id="bloodSplats"></div>
+      <div id="startTitle">Т Ы &nbsp; П Р О И Г Р А Л</div>
+      <div class="drip" style="left:16%;animation-delay:0s"></div>
+      <div class="drip" style="left:31%;animation-delay:1.4s"></div>
+      <div class="drip" style="left:49%;animation-delay:.7s"></div>
+      <div class="drip" style="left:66%;animation-delay:2s"></div>
+      <div class="drip" style="left:82%;animation-delay:1s"></div>
+    </div>
     <div id="startHint">нажми, чтобы начать</div>
   </div>
 
@@ -1192,19 +1276,31 @@
     $('flash').className = 'layer max';
     flashSound();
     stopAmbient();
-    setTimeout(function () { $('flash').className = 'layer fade'; }, 900);
-    setTimeout(openEyes, 1000);
+    var rtoken = sceneToken;
+    setTimeout(function () {
+      if (rtoken !== sceneToken) return;
+      $('flash').className = 'layer fade';
+    }, 900);
+    setTimeout(function () {
+      if (rtoken !== sceneToken) return;
+      openEyes(rtoken);
+    }, 1000);
   }
 
-  function openEyes() {
+  function openEyes(token) {
+    if (token !== sceneToken) return;
     $('world').className = 'layer open';
     $('lidTop').className = 'lid open';
     $('lidBottom').className = 'lid open';
     setTimeout(function () {
+      if (token !== sceneToken) return;
       $('lidTop').style.display = 'none';
       $('lidBottom').style.display = 'none';
     }, 3000);
-    setTimeout(startRoomScene, 3200);
+    setTimeout(function () {
+      if (token !== sceneToken) return;
+      startRoomScene();
+    }, 3200);
   }
 
   /* ============================================================
@@ -1230,6 +1326,7 @@
     roomEnded = false;
     lampFlickerStart();
     try { lampBuzzStart(); } catch (e) {}
+    try { startRoomMusic(token); } catch (e) {}
 
     setTimeout(function () {
       if (token !== sceneToken) return;
@@ -1412,7 +1509,7 @@
       { x: 55, y: 56, w: 12, h: 9 }
     ],
     corridor: [
-      { x: 73, y: 36, w: 27, h: 40 }
+      { x: 38, y: 34, w: 24, h: 32 }
     ]
   };
 
@@ -1445,17 +1542,112 @@
     $('corridor').style.display = 'none';
     $('academy').className = 'layer on';
     setPlayerPos(33, 84);
-    $('blackout').style.opacity = '0';
+    $('blackout').style.opacity = '1';
     if (moveTimer) clearInterval(moveTimer);
     moveTimer = setInterval(function () { moveTick(token); }, 30);
+
+    var fp = $('fpWake');
+    fp.className = 'layer on';
+    try { startAcademyMusic(token); } catch (e) {}
+
+    setTimeout(function () {
+      if (token !== academyToken) return;
+      $('blackout').style.opacity = '0';
+    }, 700);
+
+    setTimeout(function () {
+      if (token !== academyToken) return;
+      fp.className = 'layer on focus';
+    }, 3200);
+
     setTimeout(function () {
       if (token !== academyToken) return;
       showDialogue(token, ['что? что с моим телом,мне будто снова шестнадцать..'], function () {
         if (token !== academyToken) return;
-        academyOn = true;
-        $('roomHints').style.display = 'block';
+        fp.className = 'layer gone';
+        setTimeout(function () {
+          if (token === academyToken) {
+            fp.className = 'layer';
+            academyOn = true;
+            $('roomHints').style.display = 'block';
+          }
+        }, 1300);
       }, 4600);
-    }, 1000);
+    }, 6000);
+  }
+
+  function startAcademyMusic(token) {
+    if (!audioCtx) return;
+    var ctx = audioCtx;
+    var notes = [880, 1046.5, 987.8, 783.9, 880, 659.3, 783.9, 587.3];
+    var idx = 0;
+    var pad = ctx.createOscillator();
+    pad.type = 'sine';
+    pad.frequency.value = 110;
+    var padG = ctx.createGain();
+    padG.gain.value = 0.018;
+    pad.connect(padG);
+    padG.connect(ctx.destination);
+    pad.start();
+    ambientNodes.push(pad);
+    function tick() {
+      if (token !== academyToken) return;
+      try {
+        var t = ctx.currentTime;
+        var f = notes[idx % notes.length];
+        idx++;
+        var o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.value = f;
+        var o2 = ctx.createOscillator();
+        o2.type = 'sine';
+        o2.frequency.value = f * 2;
+        var og2 = ctx.createGain();
+        og2.gain.value = 0.3;
+        o2.connect(og2);
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.05, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+        o.connect(g);
+        og2.connect(g);
+        g.connect(ctx.destination);
+        o.start(t);
+        o.stop(t + 1.8);
+        o2.start(t);
+        o2.stop(t + 1.8);
+      } catch (e) {}
+      setTimeout(tick, 1300 + (idx % 2) * 700);
+    }
+    tick();
+  }
+
+  function startRoomMusic(token) {
+    if (!audioCtx) return;
+    var ctx = audioCtx;
+    var motif = [329.6, 261.6, 220, 185, 220, 261.6];
+    var idx = 0;
+    function tick() {
+      if (token !== sceneToken || roomEnded) return;
+      try {
+        var t = ctx.currentTime;
+        var o = ctx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.value = motif[idx % motif.length] / 2;
+        idx++;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.06, t + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(t);
+        o.stop(t + 2.4);
+        sceneAudio.push(o);
+      } catch (e) {}
+      setTimeout(tick, 1600 + Math.random() * 1400);
+    }
+    tick();
   }
 
   function moveTick(token) {
@@ -1553,12 +1745,12 @@
 
   (function makeNpcs() {
     var spots = [
-      { x: 55, y: 50 }, { x: 62, y: 47 }, { x: 69, y: 50 },
-      { x: 76, y: 52 }, { x: 82, y: 56 }, { x: 58, y: 66 },
-      { x: 66, y: 69 }, { x: 74, y: 66 }, { x: 80, y: 71 }
+      { x: 28, y: 55 }, { x: 37, y: 52 }, { x: 46, y: 50 },
+      { x: 55, y: 52 }, { x: 64, y: 55 }, { x: 31, y: 70 },
+      { x: 41, y: 73 }, { x: 52, y: 74 }, { x: 62, y: 70 }
     ];
     var defs = [
-      { name: 'Кайто — Сверхстаршеклассник Детектив', h: 94, skin: '#d2ab84', hair: '#2b2b2b', style: 'hat', hatC: '#3d362c', top: '#4a4238', coat: true, pants: '#33302a', extras: ['thin'] },
+      { name: 'Кайто — Сверхстаршеклассник Детектив', h: 94, skin: '#d2ab84', hair: '#2b2b2b', style: 'messy', top: '#4a4238', coat: true, pants: '#33302a', extras: ['magnifier', 'thin'] },
       { name: 'Хикари — Сверхстаршеклассница Айдол', h: 88, skin: '#f0cdb0', hair: '#e8d27a', style: 'long', top: '#d16a9e', pants: '#f2e6ea', extras: ['starclip'] },
       { name: 'Осаму — Сверхстаршеклассник Программист', h: 90, skin: '#cfa886', hair: '#23282e', style: 'flat', top: '#3f5c46', hoodie: true, pants: '#2c2c33', extras: ['glasses', 'headphonesneck'] },
       { name: 'Го — Сверхстаршеклассник Спортсмен', h: 96, skin: '#c99a6e', hair: '#141414', style: 'headband', bandC: '#c23b2e', top: '#e8e4da', jersey: true, pants: '#37414f', extras: [] },
@@ -1613,6 +1805,11 @@
       s += '<rect x="' + (bx + bw) + '" y="34" width="7" height="25" rx="3.5" fill="' + c.top + '"/>';
       s += '<circle cx="' + (bx - 3.5) + '" cy="61" r="3.4" fill="' + handFill + '"/>';
       s += '<circle cx="' + (bx + bw + 3.5) + '" cy="61" r="3.4" fill="' + handFill + '"/>';
+      if (ex.indexOf('magnifier') >= 0) {
+        var mx = bx + bw + 3.5;
+        s += '<line x1="' + mx + '" y1="61" x2="' + mx + '" y2="66" stroke="#6e5a3a" stroke-width="2"/>';
+        s += '<circle cx="' + mx + '" cy="71" r="5" fill="rgba(210,235,255,.4)" stroke="#9a9aa4" stroke-width="1.6"/>';
+      }
       if (ex.indexOf('headphonesneck') >= 0) {
         s += '<path d="M22 32 A9 9 0 0 0 38 32" fill="none" stroke="#141414" stroke-width="2.4"/>';
         s += '<rect x="19" y="30" width="4.5" height="7" rx="2" fill="#141414"/>';
@@ -1635,6 +1832,11 @@
       } else if (c.style === 'spiky') {
         s += '<path d="M20 12 L23 3.5 L26 9 L29 2 L32 9 L35 3.5 L38 12 L40 12 Q40 6 30 5.5 Q20 6 20 12 Z" fill="' + c.hair + '"/>';
         s += '<path d="M19.5 14 A10.5 10.5 0 0 1 40.5 14 L40.5 11 Q36 7 30 7 Q24 7 19.5 11 Z" fill="' + c.hair + '"/>';
+      } else if (c.style === 'messy') {
+        s += '<path d="M19.5 15 A10.5 10.5 0 0 1 40.5 15 L40.5 11 Q36 5 30 5.5 Q23 5 19.5 11 Z" fill="' + c.hair + '"/>';
+        s += '<path d="M21 8 L18 3 L23 6 Z" fill="' + c.hair + '"/>';
+        s += '<path d="M30 5 L31 0 L34 4.5 Z" fill="' + c.hair + '"/>';
+        s += '<path d="M38 7 L42 3 L40 9 Z" fill="' + c.hair + '"/>';
       } else if (c.style === 'ahoge') {
         s += '<path d="M19.5 15 A10.5 10.5 0 0 1 40.5 15 L40.5 11.5 Q37 6 30 6 Q23 6 19.5 11.5 Z" fill="' + c.hair + '"/>';
         s += '<path d="M30 5.5 Q30.5 -0.5 35.5 0.5 Q32.5 1 31.5 5.5 Z" fill="' + c.hair + '"/>';
