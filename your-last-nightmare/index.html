@@ -175,8 +175,9 @@
   }
 
   #player {
-    position: absolute; width: 36px; height: 56px;
-    margin-left: -18px; margin-top: -50px; z-index: 5;
+    position: absolute; width: 52px; height: 88px;
+    margin-left: -26px; margin-top: -82px; z-index: 5;
+    transition: left .09s linear, top .09s linear;
   }
   #player.walking svg { animation: walkBob .32s ease-in-out infinite alternate; }
   @keyframes walkBob {
@@ -202,12 +203,24 @@
 
   #dialogue {
     position: fixed; left: 50%; bottom: 5%; width: 74%; margin-left: -37%;
-    z-index: 18; display: none;
+    z-index: 18;
     background: rgba(10, 8, 5, .93);
     border: 2px solid #4d3b22; border-radius: 6px;
     padding: 14px 22px 18px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .7);
+    visibility: hidden; opacity: 0;
+    transform: translateY(26px) scale(.97);
+    transition: opacity .4s ease, transform .45s cubic-bezier(.2, .9, .3, 1.2), visibility .4s;
   }
-  #dialogue.on { display: block; }
+  #dialogue.on {
+    visibility: visible; opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .dlgSwap { animation: dlgTextIn .55s ease both; }
+  @keyframes dlgTextIn {
+    from { opacity: 0; transform: translateY(9px); filter: blur(4px); }
+    to   { opacity: 1; transform: translateY(0);  filter: blur(0); }
+  }
   #dlgName { font-size: 20px; letter-spacing: 2px; margin-bottom: 6px; color: #d8b46a; }
   #dlgText { color: #e5ddc9; font-size: 19px; letter-spacing: 1px; }
 
@@ -229,21 +242,6 @@
     width: 140%;
     height: 140%;
     background: radial-gradient(ellipse at 50% 70%, rgba(120,110,90,.14), rgba(0,0,0,0) 60%);
-    pointer-events: none;
-  }
-
-  #todo {
-    position: fixed;
-    left: 0;
-    width: 100%;
-    bottom: 8%;
-    z-index: 16;
-    text-align: center;
-    color: rgba(220, 215, 205, .55);
-    font-size: 18px;
-    letter-spacing: 3px;
-    opacity: 0;
-    transition: opacity 2s ease;
     pointer-events: none;
   }
 
@@ -427,29 +425,51 @@
           <rect x="9" y="114" width="182" height="27" fill="#6e4a22"/>
           <rect x="95" y="99" width="10" height="12" fill="#5a7d9a"/>
           <path d="M97 100 L100 90 L103 100 Z" fill="#4a6d3a"/>
-          <path d="M42 112 L46 92 L58 92 L62 112 Z" fill="#c9484f"/>
-          <circle cx="52" cy="81" r="9" fill="#f2cba4"/>
-          <circle cx="41.5" cy="79" r="5" fill="#6b4a2a"/>
-          <circle cx="62.5" cy="79" r="5" fill="#6b4a2a"/>
-          <path d="M43 82 A9 9 0 0 1 61 82 L61 78 Q57 73 52 73 Q47 73 43 78 Z" fill="#6b4a2a"/>
-          <circle cx="48.5" cy="82" r="1.5" fill="#241d16"/>
-          <circle cx="55.5" cy="82" r="1.5" fill="#241d16"/>
-          <path d="M48 87 Q52 90 56 87" stroke="#a5553f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-          <path d="M76 112 L79 90 L97 90 L100 112 Z" fill="#46689c"/>
-          <circle cx="88" cy="78" r="10.5" fill="#f2cba4"/>
-          <path d="M77.5 78 A10.5 10.5 0 0 1 98.5 78 L98.5 75.5 Q94 70.5 88 70.5 Q82 70.5 77.5 75.5 Z" fill="#3a2c1c"/>
+          <path d="M43 90 Q41 70 52 69.5 Q63 70 61 90 L61 93 Q56 88 52 88 Q48 88 43 93 Z" fill="#6b4a2a"/>
+          <path d="M44 112 L46 92 Q52 88 58 92 L60 112 Z" fill="#c9484f"/>
+          <rect x="45.5" y="93" width="5" height="13" rx="2.5" fill="#c9484f" transform="rotate(28 48 93)"/>
+          <rect x="50" y="93" width="5" height="13" rx="2.5" fill="#c9484f" transform="rotate(-28 52.5 93)"/>
+          <circle cx="45.5" cy="105" r="2.4" fill="#f2cba4"/>
+          <circle cx="58.5" cy="105" r="2.4" fill="#f2cba4"/>
+          <circle cx="52" cy="81" r="8.5" fill="#f2cba4"/>
+          <path d="M43.5 82 A8.5 8.5 0 0 1 60.5 82 L60.5 78 Q57 73.5 52 73.5 Q47 73.5 43.5 78 Z" fill="#6b4a2a"/>
+          <rect x="43" y="80" width="3.5" height="13" rx="1.75" fill="#6b4a2a"/>
+          <rect x="53.5" y="80" width="3.5" height="13" rx="1.75" fill="#6b4a2a"/>
+          <circle cx="48.5" cy="82" r="1.4" fill="#241d16"/>
+          <circle cx="55.5" cy="82" r="1.4" fill="#241d16"/>
+          <path d="M48 87 Q52 90.5 56 87" stroke="#a5553f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <circle cx="52" cy="99" r="4.5" fill="#8a5a33"/>
+          <circle cx="48.5" cy="96.5" r="2" fill="#8a5a33"/>
+          <circle cx="55.5" cy="96.5" r="2" fill="#8a5a33"/>
+          <ellipse cx="52" cy="106" rx="4.5" ry="5" fill="#8a5a33"/>
+          <circle cx="48" cy="104" r="1.8" fill="#8a5a33"/>
+          <circle cx="56" cy="104" r="1.8" fill="#8a5a33"/>
+          <circle cx="50.3" cy="98" r="0.9" fill="#241d16"/>
+          <circle cx="53.7" cy="98" r="0.9" fill="#241d16"/>
+          <path d="M76 112 L79 92 Q88 88 97 92 L100 112 Z" fill="#46689c"/>
+          <rect x="95.5" y="80" width="5.5" height="17" rx="2.75" fill="#46689c" transform="rotate(-38 98 96)"/>
+          <circle cx="105.5" cy="82.5" r="3" fill="#f2cba4"/>
+          <rect x="75" y="94" width="5.5" height="15" rx="2.75" fill="#46689c"/>
+          <circle cx="77.75" cy="110" r="3" fill="#f2cba4"/>
+          <circle cx="88" cy="78" r="9.5" fill="#f2cba4"/>
+          <path d="M78.5 78 A9.5 9.5 0 0 1 97.5 78 L97.5 75.5 Q93.5 70.5 88 70.5 Q82.5 70.5 78.5 76 Z" fill="#3a2c1c"/>
           <circle cx="84.5" cy="79" r="1.6" fill="#241d16"/>
           <circle cx="91.5" cy="79" r="1.6" fill="#241d16"/>
-          <path d="M84 84 Q88 87 92 84" stroke="#a5553f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-          <path d="M110 112 L115 88 L137 88 L142 112 Z" fill="#7a4a7a"/>
-          <circle cx="126" cy="74" r="12" fill="#f2cba4"/>
-          <path d="M114 74 Q114 60 126 60 Q138 60 138 74 L138 92 L134 92 L134 78 Q126 70 118 78 L118 92 L114 92 Z" fill="#7a5a33"/>
-          <circle cx="122" cy="75" r="1.7" fill="#241d16"/>
-          <circle cx="130" cy="75" r="1.7" fill="#241d16"/>
-          <path d="M121 81 Q126 85 131 81" stroke="#a5553f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-          <path d="M148 112 L153 88 L175 88 L180 112 Z" fill="#33302c"/>
-          <circle cx="164" cy="74" r="12" fill="#f2cba4"/>
-          <path d="M152 72 Q154 60 164 60 Q174 60 176 72 L176 68 Q172 56 164 56 Q156 56 152 68 Z" fill="#2a2118"/>
+          <path d="M84 84 Q88 87.5 92 84" stroke="#a5553f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M113 78 Q112 60 124 59 Q136 60 135 78 L136 95 L130.5 95 L130.5 77 Q124 70 117.5 77 L117.5 95 L112.5 95 Z" fill="#7a5a33"/>
+          <path d="M114 112 L117 89 Q126 85 135 89 L138 112 Z" fill="#7a4a7a"/>
+          <rect x="133.5" y="94" width="13" height="5" rx="2.5" fill="#7a4a7a" transform="rotate(12 134 94)"/>
+          <circle cx="147.5" cy="98" r="2.8" fill="#f2cba4"/>
+          <circle cx="124" cy="74" r="11" fill="#f2cba4"/>
+          <path d="M113.5 75 A11 11 0 0 1 134.5 75 L134.5 71 Q130 64.5 124 64.5 Q118 64.5 113.5 71 Z" fill="#7a5a33"/>
+          <circle cx="126.5" cy="75" r="1.7" fill="#241d16"/>
+          <circle cx="132.5" cy="75" r="1.7" fill="#241d16"/>
+          <path d="M123.5 81 Q128 84.5 132.5 81" stroke="#a5553f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M152 112 L155 89 Q164 85 173 89 L176 112 Z" fill="#33302c"/>
+          <rect x="139.5" y="94" width="14" height="5" rx="2.5" fill="#33302c" transform="rotate(-12 152 94)"/>
+          <circle cx="151.5" cy="98" r="2.8" fill="#f2cba4"/>
+          <circle cx="164" cy="74" r="11" fill="#f2cba4"/>
+          <path d="M153 72 Q155 60 164 60 Q173 60 175 72 L175 68 Q172 57 164 57 Q156 57 153 68 Z" fill="#2a2118"/>
           <rect x="151" y="60" width="26" height="26" fill="#000000"/>
         </svg>
       </div>
@@ -479,7 +499,6 @@
       </div>
     </div>
   </div>
-  <div id="todo">продолжение следует...</div>
 
   <!-- Академия (играбельная часть) -->
   <div id="academy" class="layer">
@@ -500,8 +519,10 @@
       <div class="desk" style="left:55%;top:56%"></div>
       <div class="chair" style="left:58%;top:67%"></div>
       <div class="doorFrame"></div>
-      <div class="hintArrow" style="right:10.5%;top:50%"></div>
-      <div class="hintArrow" id="playerHint" style="left:64%;top:41%"></div>
+      <div id="roomHints" style="display:none">
+        <div class="hintArrow" style="right:10.5%;top:50%"></div>
+        <div class="hintArrow" id="playerHint" style="left:64%;top:41%"></div>
+      </div>
     </div>
     <div id="corridor" style="display:none">
       <div class="roomWall"></div>
@@ -541,13 +562,23 @@
       <div class="hintArrow" id="npcHint" style="left:44%;top:52%;display:none"></div>
     </div>
     <div id="player">
-      <svg viewBox="0 0 40 60" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%">
-        <ellipse cx="20" cy="57" rx="12" ry="3.5" fill="rgba(0,0,0,.55)"/>
-        <rect x="10" y="26" width="20" height="27" rx="7" fill="#2e2a24"/>
-        <circle cx="20" cy="14" r="9" fill="#c9a179"/>
-        <path d="M11 14 Q11 4 20 4 Q29 4 29 14 L29 11 Q26 3 20 3 Q14 3 11 11 Z" fill="#1d1712"/>
-        <circle cx="16.5" cy="14" r="1.2" fill="#241d16"/>
-        <circle cx="23.5" cy="14" r="1.2" fill="#241d16"/>
+      <svg viewBox="0 0 60 100" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%">
+        <ellipse cx="30" cy="96" rx="16" ry="4" fill="rgba(0,0,0,.55)"/>
+        <rect x="20" y="60" width="9" height="30" rx="3" fill="#2e2a38"/>
+        <rect x="31" y="60" width="9" height="30" rx="3" fill="#2e2a38"/>
+        <rect x="18.5" y="87" width="12" height="8" rx="3" fill="#1a1612"/>
+        <rect x="30.5" y="87" width="12" height="8" rx="3" fill="#1a1612"/>
+        <rect x="14" y="28" width="32" height="36" rx="8" fill="#3a4453"/>
+        <path d="M26 28 L30 34 L34 28 Z" fill="#e5e0d2"/>
+        <rect x="8" y="32" width="8" height="27" rx="4" fill="#3a4453"/>
+        <rect x="44" y="32" width="8" height="27" rx="4" fill="#3a4453"/>
+        <circle cx="12" cy="61" r="3.5" fill="#c9a179"/>
+        <circle cx="48" cy="61" r="3.5" fill="#c9a179"/>
+        <circle cx="30" cy="15" r="11" fill="#c9a179"/>
+        <path d="M19 15 A11 11 0 0 1 41 15 L41 11 Q37 3.5 30 3.5 Q23 3.5 19 11 Z" fill="#1d1712"/>
+        <circle cx="26" cy="16" r="1.4" fill="#241d16"/>
+        <circle cx="34" cy="16" r="1.4" fill="#241d16"/>
+        <path d="M26.5 21.5 Q30 24 33.5 21.5" stroke="#a5553f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
       </svg>
     </div>
   </div>
@@ -670,6 +701,139 @@
     ambientNodes.push(noise, lfo);
 
     scheduleKnocks(master);
+    scheduleScreams(master);
+    scheduleSub(master);
+    scheduleCreaks(master);
+
+    var disFreqs = [392, 404.5, 587.3];
+    for (var j = 0; j < disFreqs.length; j++) {
+      var dosc = ctx.createOscillator();
+      dosc.type = 'triangle';
+      dosc.frequency.value = disFreqs[j];
+      var dg = ctx.createGain();
+      dg.gain.value = 0.012;
+      var trem = ctx.createOscillator();
+      trem.frequency.value = 0.17 + j * 0.11;
+      var tremG = ctx.createGain();
+      tremG.gain.value = 0.007;
+      trem.connect(tremG);
+      tremG.connect(dg.gain);
+      trem.start();
+      dosc.connect(dg);
+      dg.connect(master);
+      dosc.start();
+      ambientNodes.push(dosc, trem);
+    }
+  }
+
+  function scheduleScreams(dest) {
+    function tick() {
+      if (finished) return;
+      try { distantScream(dest); } catch (e) {}
+      setTimeout(tick, 8000 + Math.random() * 9000);
+    }
+    setTimeout(tick, 6000);
+  }
+
+  function distantScream(dest) {
+    var ctx = audioCtx;
+    var t = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    var base = 520 + Math.random() * 260;
+    osc.frequency.setValueAtTime(base, t);
+    osc.frequency.linearRampToValueAtTime(base * 1.25, t + 0.35);
+    osc.frequency.exponentialRampToValueAtTime(base * 0.55, t + 1.3);
+
+    var vib = ctx.createOscillator();
+    vib.frequency.value = 6.5;
+    var vibG = ctx.createGain();
+    vibG.gain.value = 14;
+    vib.connect(vibG);
+    vibG.connect(osc.frequency);
+    vib.start(t);
+
+    var bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 950;
+    bp.Q.value = 1.6;
+
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.28);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+
+    var dly = ctx.createDelay();
+    dly.delayTime.value = 0.28;
+    var fb = ctx.createGain();
+    fb.gain.value = 0.4;
+    dly.connect(fb);
+    fb.connect(dly);
+
+    osc.connect(bp);
+    bp.connect(g);
+    g.connect(dest);
+    g.connect(dly);
+    dly.connect(dest);
+    osc.start(t);
+    osc.stop(t + 1.6);
+    vib.stop(t + 1.6);
+  }
+
+  function scheduleSub(dest) {
+    function tick() {
+      if (finished) return;
+      try { subBoom(dest); } catch (e) {}
+      setTimeout(tick, 3200);
+    }
+    setTimeout(tick, 1800);
+  }
+
+  function subBoom(dest) {
+    var ctx = audioCtx;
+    var t = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(58, t);
+    osc.frequency.exponentialRampToValueAtTime(30, t + 0.4);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+    osc.connect(g);
+    g.connect(dest);
+    osc.start(t);
+    osc.stop(t + 0.8);
+  }
+
+  function scheduleCreaks(dest) {
+    function tick() {
+      if (finished) return;
+      try { creak(dest); } catch (e) {}
+      setTimeout(tick, 5000 + Math.random() * 8000);
+    }
+    setTimeout(tick, 4000);
+  }
+
+  function creak(dest) {
+    var ctx = audioCtx;
+    var t = ctx.currentTime;
+    var noise = ctx.createBufferSource();
+    noise.buffer = makeNoiseBuffer(ctx, 1);
+    var bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(300 + Math.random() * 200, t);
+    bp.frequency.exponentialRampToValueAtTime(900 + Math.random() * 500, t + 0.7);
+    bp.Q.value = 12;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.09, t + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    noise.connect(bp);
+    bp.connect(g);
+    g.connect(dest);
+    noise.start(t);
+    noise.stop(t + 1);
   }
 
   function scheduleKnocks(dest) {
@@ -1191,8 +1355,7 @@
     skipBtn.style.display = 'none';
     $('cutscene').style.display = 'none';
     $('blackout').style.opacity = '1';
-    setTimeout(function () { $('todo').style.opacity = '1'; }, 1800);
-    setTimeout(function () { startAcademy(); }, 5200);
+    setTimeout(function () { startAcademy(); }, 1500);
   }
 
   /* ============================================================
@@ -1264,27 +1427,35 @@
     var solids = roomSolids[currentRoom] || [];
     for (var i = 0; i < solids.length; i++) {
       var s = solids[i];
-      if (x > s.x - 1.8 && x < s.x + s.w + 1.8 && y > s.y - 2.6 && y < s.y + s.h + 2.6) return true;
+      if (x > s.x - 2.4 && x < s.x + s.w + 2.4 && y > s.y - 3.2 && y < s.y + s.h + 3.2) return true;
     }
     return false;
   }
 
   function startAcademy() {
     var token = ++academyToken;
-    academyOn = true;
+    academyOn = false;
     currentRoom = 'classroom';
     keysDown = {};
     if (dlgTimer) { clearInterval(dlgTimer); dlgTimer = null; }
-    $('todo').style.opacity = '0';
     $('dialogue').className = '';
     $('npcHint').style.display = 'none';
+    $('roomHints').style.display = 'none';
     $('classroom').style.display = 'block';
     $('corridor').style.display = 'none';
     $('academy').className = 'layer on';
-    setPlayerPos(61, 41);
+    setPlayerPos(33, 84);
     $('blackout').style.opacity = '0';
     if (moveTimer) clearInterval(moveTimer);
     moveTimer = setInterval(function () { moveTick(token); }, 30);
+    setTimeout(function () {
+      if (token !== academyToken) return;
+      showDialogue(token, ['что? что с моим телом,мне будто снова шестнадцать..'], function () {
+        if (token !== academyToken) return;
+        academyOn = true;
+        $('roomHints').style.display = 'block';
+      }, 4600);
+    }, 1000);
   }
 
   function moveTick(token) {
@@ -1330,29 +1501,43 @@
     }, 500);
   }
 
-  function startDialogue(token) {
+  function setTextAnimated(el, text) {
+    el.textContent = text;
+    el.className = '';
+    void el.offsetWidth;
+    el.className = 'dlgSwap';
+  }
+
+  function showDialogue(token, lines, onDone, holdMs) {
     if (token !== academyToken) return;
-    var lines = [
-      'что,как я сюда попал?..',
-      'кто они такие?..',
-      'ладно.. пойду спрошу,кто они такие?...'
-    ];
     var box = $('dialogue');
     var txt = $('dlgText');
+    var hold = holdMs || 5000;
     var idx = 0;
     box.className = 'on';
-    txt.textContent = lines[0];
+    setTextAnimated(txt, lines[0]);
     dlgTimer = setInterval(function () {
       if (token !== academyToken) { clearInterval(dlgTimer); dlgTimer = null; return; }
       idx++;
       if (idx < lines.length) {
-        txt.textContent = lines[idx];
+        setTextAnimated(txt, lines[idx]);
       } else {
         clearInterval(dlgTimer);
         dlgTimer = null;
         box.className = '';
-        $('npcHint').style.display = 'block';
+        if (onDone) onDone();
       }
+    }, hold);
+  }
+
+  function startDialogue(token) {
+    if (token !== academyToken) return;
+    showDialogue(token, [
+      'что,как я сюда попал?..',
+      'кто они такие?..',
+      'ладно,пойду разузнаю'
+    ], function () {
+      if (token === academyToken) $('npcHint').style.display = 'block';
     }, 5000);
   }
 
@@ -1373,79 +1558,103 @@
       { x: 66, y: 69 }, { x: 74, y: 66 }, { x: 80, y: 71 }
     ];
     var defs = [
-      { h: 62, skin: '#c9a179', hair: '#2b2b2b', style: 'beret', hatC: '#2c3524', top: '#3d4b33', coat: true, pants: '#2f3827', extras: ['mustache', 'epaulets'] },
-      { h: 58, skin: '#d3b090', hair: '#cfcfcf', style: 'bald', top: '#4a3b2c', coat: true, pants: '#3a2f24', extras: ['beard'] },
-      { h: 61, skin: '#cbaa86', hair: '#4a3a2a', style: 'flat', top: '#c9c9c4', coat: true, pants: '#55555c', extras: ['glasses'] },
-      { h: 59, skin: '#d0a982', hair: '#c23b2e', style: 'mohawk', top: '#22222a', pants: '#1c1c22', extras: [] },
-      { h: 66, skin: '#b98a63', hair: '#1e1a16', style: 'bald', top: '#6b6257', pants: '#3a352d', extras: ['big'] },
-      { h: 54, skin: '#d8b493', hair: '#7a4a2a', style: 'ponytail', top: '#8c3f5e', pants: '#33313d', extras: [] },
-      { h: 57, skin: '#c4a084', hair: '#16161c', style: 'hood', top: '#2f2f3a', pants: '#23232b', extras: [] },
-      { h: 58, skin: '#cfa988', hair: '#37474f', style: 'beanie', hatC: '#37474f', top: '#3a5a75', pants: '#2c2c33', extras: ['headphones'] },
-      { h: 63, skin: '#d2ad8d', hair: '#141419', style: 'hat', hatC: '#1f1f26', top: '#2a2a33', coat: true, pants: '#232329', extras: ['scarf', 'thin'] }
+      { name: 'Кайто — Сверхстаршеклассник Детектив', h: 94, skin: '#d2ab84', hair: '#2b2b2b', style: 'hat', hatC: '#3d362c', top: '#4a4238', coat: true, pants: '#33302a', extras: ['thin'] },
+      { name: 'Хикари — Сверхстаршеклассница Айдол', h: 88, skin: '#f0cdb0', hair: '#e8d27a', style: 'long', top: '#d16a9e', pants: '#f2e6ea', extras: ['starclip'] },
+      { name: 'Осаму — Сверхстаршеклассник Программист', h: 90, skin: '#cfa886', hair: '#23282e', style: 'flat', top: '#3f5c46', hoodie: true, pants: '#2c2c33', extras: ['glasses', 'headphonesneck'] },
+      { name: 'Го — Сверхстаршеклассник Спортсмен', h: 96, skin: '#c99a6e', hair: '#141414', style: 'headband', bandC: '#c23b2e', top: '#e8e4da', jersey: true, pants: '#37414f', extras: [] },
+      { name: 'Рюджи — Сверхстаршеклассник Лидер банды', h: 92, skin: '#d3aa80', hair: '#c9c2b8', style: 'spiky', top: '#8c3030', collar: true, pants: '#22222a', extras: [] },
+      { name: 'Нодзоми — Сверхстаршеклассница Художница', h: 86, skin: '#ecc9a8', hair: '#5a4632', style: 'beret', hatC: '#7a4a2a', top: '#d9d2c4', apron: true, pants: '#4a4440', extras: ['paint'] },
+      { name: 'Юмеко — Сверхстаршеклассница Гэмблер', h: 87, skin: '#f2d4bc', hair: '#1c1c22', style: 'long', top: '#e8e4da', vest: true, pants: '#8c2532', extras: ['gloves'] },
+      { name: 'Тэруо — Сверхстаршеклассник Повар', h: 93, skin: '#c99a6e', hair: '#3a2c1c', style: 'bandana', bandC: '#eceae2', top: '#eceae2', apron: true, pants: '#37414f', extras: [] },
+      { name: 'Макото — Сверхстаршеклассник Счастливчик', h: 89, skin: '#dcb490', hair: '#3f3a30', style: 'ahoge', top: '#37414f', coat: true, pants: '#2c3038', extras: [] }
     ];
     function npcSvg(c) {
-      var s = '<svg viewBox="0 0 40 70" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%">';
-      s += '<ellipse cx="20" cy="67" rx="12" ry="3" fill="rgba(0,0,0,.5)"/>';
-      var legW = c.extras.join(' ').indexOf('big') >= 0 ? 8 : 6;
-      s += '<rect x="' + (20 - legW - 1) + '" y="48" width="' + legW + '" height="18" fill="' + c.pants + '"/>';
-      s += '<rect x="21" y="48" width="' + legW + '" height="18" fill="' + c.pants + '"/>';
-      var bw = c.coat ? 24 : (c.extras.join(' ').indexOf('big') >= 0 ? 26 : 18);
-      var bx = 20 - bw / 2;
-      s += '<rect x="' + bx + '" y="26" width="' + bw + '" height="26" rx="5" fill="' + c.top + '"/>';
-      if (c.coat) {
-        s += '<line x1="20" y1="27" x2="20" y2="42" stroke="rgba(0,0,0,.35)" stroke-width="2"/>';
-        s += '<rect x="' + (bx - 3) + '" y="27" width="5" height="22" rx="2.5" fill="' + c.top + '"/>';
-        s += '<rect x="' + (bx + bw - 2) + '" y="27" width="5" height="22" rx="2.5" fill="' + c.top + '"/>';
+      var ex = c.extras.join(' ');
+      var s = '<svg viewBox="0 0 60 100" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%">';
+      s += '<ellipse cx="30" cy="96" rx="15" ry="3.6" fill="rgba(0,0,0,.5)"/>';
+      if (c.style === 'long') {
+        s += '<path d="M19 22 Q17 4 30 3.5 Q43 4 41 22 L42 50 Q36 44 30 44 Q24 44 18 50 Z" fill="' + c.hair + '"/>';
       }
-      if (c.extras.join(' ').indexOf('epaulets') >= 0) {
-        s += '<rect x="' + (bx + 1) + '" y="27" width="6" height="3" fill="#c8b060"/>';
-        s += '<rect x="' + (bx + bw - 7) + '" y="27" width="6" height="3" fill="#c8b060"/>';
+      var legW = ex.indexOf('big') >= 0 ? 10 : 8;
+      s += '<rect x="' + (28 - legW) + '" y="62" width="' + legW + '" height="28" rx="3" fill="' + c.pants + '"/>';
+      s += '<rect x="29" y="62" width="' + legW + '" height="28" rx="3" fill="' + c.pants + '"/>';
+      s += '<rect x="' + (28 - legW - 1.5) + '" y="88" width="' + (legW + 4) + '" height="7" rx="2.5" fill="#15120e"/>';
+      s += '<rect x="27.5" y="88" width="' + (legW + 4) + '" height="7" rx="2.5" fill="#15120e"/>';
+      var bw = c.coat ? 34 : (ex.indexOf('big') >= 0 ? 36 : (ex.indexOf('thin') >= 0 ? 28 : 26));
+      var bx = 30 - bw / 2;
+      s += '<rect x="' + bx + '" y="30" width="' + bw + '" height="36" rx="7" fill="' + c.top + '"/>';
+      if (c.hoodie) {
+        s += '<rect x="' + (bx + 4) + '" y="48" width="' + (bw - 8) + '" height="12" rx="3" fill="rgba(0,0,0,.18)"/>';
+        s += '<path d="M26 30 L30 37 L34 30" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/>';
       }
-      if (c.extras.join(' ').indexOf('scarf') >= 0) {
-        s += '<rect x="12" y="23" width="16" height="5" rx="2" fill="#6e2f2f"/>';
+      if (c.jersey) {
+        s += '<line x1="' + (bx + bw / 2 - 4) + '" y1="31" x2="' + (bx + bw / 2 - 4) + '" y2="65" stroke="#c23b2e" stroke-width="2.5"/>';
+        s += '<line x1="' + (bx + bw / 2 + 4) + '" y1="31" x2="' + (bx + bw / 2 + 4) + '" y2="65" stroke="#c23b2e" stroke-width="2.5"/>';
       }
-      s += '<circle cx="20" cy="15" r="9" fill="' + c.skin + '"/>';
-      if (c.style === 'hood') {
-        s += '<circle cx="20" cy="15" r="10.5" fill="' + c.top + '"/>';
-        s += '<circle cx="20" cy="16" r="7" fill="' + c.skin + '"/>';
-        s += '<path d="M9.5 15 A10.5 10.5 0 0 1 30.5 15 L30.5 12 Q26 4 20 4 Q14 4 9.5 12 Z" fill="' + c.top + '"/>';
-      } else if (c.style === 'bald') {
-        s += '<path d="M11 13 Q13 8.5 20 8.5 Q27 8.5 29 13" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="1"/>';
-      } else if (c.style === 'mohawk') {
-        s += '<rect x="17" y="1" width="6" height="11" rx="2" fill="' + c.hair + '"/>';
-        s += '<path d="M11 15 A9 9 0 0 1 29 15 L29 13 Q26 9 20 9 Q14 9 11 13 Z" fill="' + c.hair + '"/>';
-      } else if (c.style === 'ponytail') {
-        s += '<path d="M11 15 A9 9 0 0 1 29 15 L29 11 Q26 5.5 20 5.5 Q14 5.5 11 11 Z" fill="' + c.hair + '"/>';
-        s += '<path d="M29 12 Q34 13 33 20 Q32 25 29 23 Q31 18 29 12 Z" fill="' + c.hair + '"/>';
-      } else if (c.style === 'beanie') {
-        s += '<path d="M11 14 A9 9 0 0 1 29 14 L29 11 Q26 5 20 5 Q14 5 11 11 Z" fill="' + c.hatC + '"/>';
-        s += '<rect x="10.5" y="12" width="19" height="3.5" rx="1.5" fill="' + c.hatC + '"/>';
+      if (c.vest) {
+        s += '<path d="M' + (bx + 3) + ' 31 L30 40 L' + (bx + bw - 3) + ' 31 Z" fill="none" stroke="#8c2532" stroke-width="2"/>';
+        s += '<rect x="' + (bx + 1) + '" y="33" width="' + (bw - 2) + '" height="30" rx="4" fill="none" stroke="#8c2532" stroke-width="2"/>';
+      }
+      if (c.collar) {
+        s += '<path d="M' + (bx + 2) + ' 31 L30 42 L' + (bx + bw - 2) + ' 31" fill="none" stroke="#1c1c22" stroke-width="2.5"/>';
+      }
+      if (c.apron) {
+        s += '<rect x="' + (bx + bw / 2 - 8) + '" y="44" width="16" height="22" rx="2" fill="#f0ede4"/>';
+        s += '<line x1="' + (bx + bw / 2 - 6) + '" y1="44" x2="' + (bx + bw / 2 - 10) + '" y2="32" stroke="#f0ede4" stroke-width="2.5"/>';
+        s += '<line x1="' + (bx + bw / 2 + 6) + '" y1="44" x2="' + (bx + bw / 2 + 10) + '" y2="32" stroke="#f0ede4" stroke-width="2.5"/>';
+      }
+      if (ex.indexOf('paint') >= 0) {
+        s += '<circle cx="' + (bx + bw / 2 - 3) + '" cy="52" r="2.2" fill="#c94b4b"/>';
+        s += '<circle cx="' + (bx + bw / 2 + 4) + '" cy="58" r="1.8" fill="#4a6d9c"/>';
+        s += '<circle cx="' + (bx + bw / 2 + 1) + '" cy="48" r="1.4" fill="#c9a13b"/>';
+      }
+      var handFill = ex.indexOf('gloves') >= 0 ? '#e8e4da' : c.skin;
+      s += '<rect x="' + (bx - 7) + '" y="34" width="7" height="25" rx="3.5" fill="' + c.top + '"/>';
+      s += '<rect x="' + (bx + bw) + '" y="34" width="7" height="25" rx="3.5" fill="' + c.top + '"/>';
+      s += '<circle cx="' + (bx - 3.5) + '" cy="61" r="3.4" fill="' + handFill + '"/>';
+      s += '<circle cx="' + (bx + bw + 3.5) + '" cy="61" r="3.4" fill="' + handFill + '"/>';
+      if (ex.indexOf('headphonesneck') >= 0) {
+        s += '<path d="M22 32 A9 9 0 0 0 38 32" fill="none" stroke="#141414" stroke-width="2.4"/>';
+        s += '<rect x="19" y="30" width="4.5" height="7" rx="2" fill="#141414"/>';
+        s += '<rect x="36.5" y="30" width="4.5" height="7" rx="2" fill="#141414"/>';
+      }
+      s += '<circle cx="30" cy="16" r="10.5" fill="' + c.skin + '"/>';
+      if (c.style === 'hat') {
+        s += '<rect x="23" y="2" width="14" height="8" fill="' + c.hatC + '"/>';
+        s += '<ellipse cx="30" cy="10" rx="13" ry="2.6" fill="' + c.hatC + '"/>';
       } else if (c.style === 'beret') {
-        s += '<path d="M11 13 A9 9 0 0 1 29 13 Q30 10 26 9.5 Q18 7.5 12.5 10.5 Q10.5 11.5 11 13 Z" fill="' + c.hatC + '"/>';
-      } else if (c.style === 'hat') {
-        s += '<rect x="13" y="2" width="14" height="8" fill="' + c.hatC + '"/>';
-        s += '<ellipse cx="20" cy="10" rx="13" ry="2.6" fill="' + c.hatC + '"/>';
+        s += '<ellipse cx="27" cy="6" rx="10" ry="4" fill="' + c.hatC + '" transform="rotate(-8 27 6)"/>';
+        s += '<circle cx="27" cy="2.5" r="1.5" fill="' + c.hatC + '"/>';
+      } else if (c.style === 'headband') {
+        s += '<path d="M19.5 15 A10.5 10.5 0 0 1 40.5 15 L40.5 12 Q37 6.5 30 6.5 Q23 6.5 19.5 12 Z" fill="' + c.hair + '"/>';
+        s += '<rect x="19" y="9.5" width="22" height="3.4" rx="1.7" fill="' + c.bandC + '"/>';
+      } else if (c.style === 'bandana') {
+        s += '<path d="M19.5 15 A10.5 10.5 0 0 1 40.5 15 L40.5 12 Q37 6.5 30 6.5 Q23 6.5 19.5 12 Z" fill="' + c.hair + '"/>';
+        s += '<rect x="19" y="9" width="22" height="4" rx="2" fill="' + c.bandC + '"/>';
+        s += '<path d="M40 10 L46 8 L44 13 Z" fill="' + c.bandC + '"/>';
+      } else if (c.style === 'spiky') {
+        s += '<path d="M20 12 L23 3.5 L26 9 L29 2 L32 9 L35 3.5 L38 12 L40 12 Q40 6 30 5.5 Q20 6 20 12 Z" fill="' + c.hair + '"/>';
+        s += '<path d="M19.5 14 A10.5 10.5 0 0 1 40.5 14 L40.5 11 Q36 7 30 7 Q24 7 19.5 11 Z" fill="' + c.hair + '"/>';
+      } else if (c.style === 'ahoge') {
+        s += '<path d="M19.5 15 A10.5 10.5 0 0 1 40.5 15 L40.5 11.5 Q37 6 30 6 Q23 6 19.5 11.5 Z" fill="' + c.hair + '"/>';
+        s += '<path d="M30 5.5 Q30.5 -0.5 35.5 0.5 Q32.5 1 31.5 5.5 Z" fill="' + c.hair + '"/>';
       } else {
-        s += '<path d="M11 15 A9 9 0 0 1 29 15 L29 11.5 Q26 6 20 6 Q14 6 11 11.5 Z" fill="' + c.hair + '"/>';
+        s += '<path d="M19.5 15 A10.5 10.5 0 0 1 40.5 15 L40.5 11.5 Q37 6 30 6 Q23 6 19.5 11.5 Z" fill="' + c.hair + '"/>';
       }
-      s += '<circle cx="16.5" cy="15" r="1.2" fill="#241d16"/>';
-      s += '<circle cx="23.5" cy="15" r="1.2" fill="#241d16"/>';
-      if (c.extras.join(' ').indexOf('glasses') >= 0) {
-        s += '<circle cx="16.5" cy="15" r="2.6" fill="none" stroke="#1a1a1a" stroke-width="1"/>';
-        s += '<circle cx="23.5" cy="15" r="2.6" fill="none" stroke="#1a1a1a" stroke-width="1"/>';
-        s += '<line x1="19.1" y1="15" x2="20.9" y2="15" stroke="#1a1a1a" stroke-width="1"/>';
+      if (c.style === 'long') {
+        s += '<rect x="18.5" y="14" width="4" height="22" rx="2" fill="' + c.hair + '"/>';
+        s += '<rect x="37.5" y="14" width="4" height="22" rx="2" fill="' + c.hair + '"/>';
       }
-      if (c.extras.join(' ').indexOf('beard') >= 0) {
-        s += '<ellipse cx="20" cy="20.5" rx="6" ry="4" fill="' + c.hair + '"/>';
-        s += '<ellipse cx="20" cy="17.5" rx="4.5" ry="2.4" fill="' + c.skin + '"/>';
+      if (ex.indexOf('starclip') >= 0) {
+        s += '<path d="M38 12 L39.2 14.4 L41.8 14.8 L39.9 16.6 L40.4 19.2 L38 18 L35.6 19.2 L36.1 16.6 L34.2 14.8 L36.8 14.4 Z" fill="#ffd455"/>';
       }
-      if (c.extras.join(' ').indexOf('mustache') >= 0) {
-        s += '<rect x="16.5" y="17.5" width="7" height="1.8" rx="0.9" fill="' + c.hair + '"/>';
-      }
-      if (c.extras.join(' ').indexOf('headphones') >= 0) {
-        s += '<path d="M10.5 15 A9.5 9.5 0 0 1 29.5 15" fill="none" stroke="#141414" stroke-width="2"/>';
-        s += '<rect x="8.5" y="13" width="4" height="6" rx="2" fill="#141414"/>';
-        s += '<rect x="27.5" y="13" width="4" height="6" rx="2" fill="#141414"/>';
+      s += '<circle cx="26.5" cy="16.5" r="1.3" fill="#241d16"/>';
+      s += '<circle cx="33.5" cy="16.5" r="1.3" fill="#241d16"/>';
+      s += '<path d="M27 21.5 Q30 24 33 21.5" stroke="#a5553f" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+      if (ex.indexOf('glasses') >= 0) {
+        s += '<circle cx="26.5" cy="16.5" r="3" fill="none" stroke="#1a1a1a" stroke-width="1.1"/>';
+        s += '<circle cx="33.5" cy="16.5" r="3" fill="none" stroke="#1a1a1a" stroke-width="1.1"/>';
+        s += '<line x1="29.5" y1="16.5" x2="30.5" y2="16.5" stroke="#1a1a1a" stroke-width="1.1"/>';
       }
       s += '</svg>';
       return s;
@@ -1453,8 +1662,8 @@
     var html = '';
     for (var i = 0; i < defs.length; i++) {
       var d = defs[i];
-      var w = Math.round(d.h * 40 / 70);
-      html += '<div class="npc" style="left:' + spots[i].x + '%;top:' + spots[i].y + '%;width:' + w + 'px;height:' + d.h + 'px;margin-left:-' + (w / 2) + 'px;margin-top:-' + d.h + 'px;">' +
+      var w = Math.round(d.h * 60 / 100);
+      html += '<div class="npc" title="' + d.name + '" style="left:' + spots[i].x + '%;top:' + spots[i].y + '%;width:' + w + 'px;height:' + d.h + 'px;margin-left:-' + (w / 2) + 'px;margin-top:-' + d.h + 'px;">' +
         '<div class="npcSway" style="width:100%;height:100%;animation-delay:' + (i * 0.37).toFixed(2) + 's">' + npcSvg(d) + '</div></div>';
     }
     var g = $('npcGroup');
