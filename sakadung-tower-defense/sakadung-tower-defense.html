@@ -376,7 +376,7 @@ button{font-family:inherit}
 const CFG={
   cols:16,rows:12,cell:48,
   startCoins:500,baseHP:100,maxWaves:30,
-  waveBonus:w=>100+w*15,
+  waveBonus:w=>Math.min(650,100+w*20),
   sellRatio:0.7,
   buildTime:5,
   hpGrowth:1.13,        // ~+14..17% enemy HP per wave
