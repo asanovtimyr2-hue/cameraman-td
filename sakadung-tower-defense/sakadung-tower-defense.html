@@ -1607,7 +1607,7 @@ class Game{
     this.kills=0;this.earned=0;this.leaks=0;
     this.speed=1;this.paused=false;this.over=false;
     this.auto=!!(Save.data&&Save.data.autoskip);
-    this.waveTotal=0;this.waveKills=0;this.lastSkip=0;
+    this.waveTotal=0;this.waveKills=0;this.lastSkip=0;this.lastPaidWave=0;
     this.shake=0;this.time=0;
     this.placing=null;this.selected=null;this.hover=[-1,-1];
     this.coopRoom=null;this.isHost=true;this.roomWave=0;
@@ -1644,9 +1644,18 @@ class Game{
     const killPart=this.waveTotal?this.waveKills/(this.waveTotal*.75):0;
     return clamp(Math.max(timePart,killPart),0,1);
   }
+  payWaveBonus(cleared){
+    if(this.wave<=this.lastPaidWave)return;
+    const bonus=CFG.waveBonus(this.wave);
+    this.coins+=bonus;this.earned+=bonus;this.lastPaidWave=this.wave;
+    this.texts.push({x:W/2,y:H/2-40,
+      txt:(cleared?'Волна '+this.wave+' зачищена!':'Скип волны '+this.wave)+' +'+bonus+' 💰',
+      color:cleared?'#8dff9e':'#ffd76e',ttl:2,vy:-16,size:19});
+  }
   skipWave(force){
     if(!this.skipReady())return;
     if(this.coopRoom&&!this.isHost&&!force)return;
+    this.payWaveBonus(false);
     this.wave++;this.lastSkip=this.waveT;
     if(this.coopRoom&&this.isHost)Coop.setFields({wave:this.wave});
     for(const g of waveComp(this.wave))
@@ -1725,9 +1734,7 @@ class Game{
       for(const t of this.towers)farm+=t.st.cash||0;
       if(farm>0){this.coins+=farm;this.earned+=farm;
         this.texts.push({x:W/2,y:H/2-70,txt:'💰 Фермы +'+farm,color:'#ffd76e',ttl:1.6,vy:-14,size:15})}
-      const bonus=CFG.waveBonus(this.wave);
-      this.coins+=bonus;this.earned+=bonus;
-      this.texts.push({x:W/2,y:H/2-40,txt:'Волна '+this.wave+' зачищена! +'+bonus+' 💰',color:'#8dff9e',ttl:2,vy:-16,size:19});
+      this.payWaveBonus(true);
       Audio2.sfx('wave');
       if(this.wave>=CFG.maxWaves){this.end(true);return}
       this.phase='build';
