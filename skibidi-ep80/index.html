@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>skibidi toilet 80 — POV: CH4D Cameraman (фан-эпизод v2)</title>
+<title>skibidi toilet 80 — POV: CH4D Cameraman (фан-эпизод v3)</title>
 <style>
   html,body{margin:0;padding:0;overflow:hidden;background:#000;font-family:"Segoe UI",Arial,sans-serif;}
   #c{display:block;width:100vw;height:100vh;}
@@ -44,7 +44,7 @@
 <div id="start" class="ui">
   <h1>SKIBIDI TOILET <span>80</span> — фан-эпизод</h1>
   <p>POV: CH4D CAMERAMAN (Simp Chad) • Штаб спикерменов • Astro War<br>
-  Фан-продолжение по мотивам оригинала DaFuq!?Boom! (до эп. 79/80). v2 — улучшенные модели, звук, полёт к отряду.<br>Звук включится после клика.</p>
+  Фан-продолжение по мотивам оригинала DaFuq!?Boom! (до эп. 79/80). v3 — новые модели отряда, живые позы и анимации, закрытый ангар.<br>Звук включится после клика.</p>
   <button id="startBtn">▶ НАЧАТЬ</button>
   <p style="font-size:12px;opacity:.6">F — фуллскрин • M — вкл/выкл звук</p>
 </div>
@@ -76,7 +76,7 @@
 </script>
 <script id="main">
 /* ============================================================
-   SKIBIDI TOILET 80 — фан-эпизод v2 (POV: CH4D Cameraman)
+   SKIBIDI TOILET 80 — фан-эпизод v3 (POV: CH4D Cameraman)
    1: мед-отсек, стеклянная капсула (полная модель)
    2: переводчик (надевается на голову), тревога, полёт к отряду
    3: Poli (Large TV Man) за отрядом, чёрный дым
@@ -322,14 +322,52 @@ function makeHumanoid(o){
     plG.position.set(0,0.9,-0.28);plG.rotation.x=0.2;g.add(plG);
   }
   g.scale.setScalar(o.scale||1);
-  g.userData={legL,legR,armL,armR,walkAmp:o.idle?0.03:0,walkT:Math.random()*6,targets:{},flick};
+  g.userData={legL,legR,armL,armR,walkAmp:o.idle?0.03:0,walkT:Math.random()*6,targets:{},flick,head};
+  characters.push(g);
+  return g;
+}
+function makeSkibidi(o){
+  o=o||{};
+  const g=new THREE.Group();
+  const porc=M(0xe8ecef,{roughness:.35,metalness:.05});
+  const metal=M(0x3a4250,{metalness:.65,roughness:.35});
+  const dark=M(0x14161a,{metalness:.5,roughness:.5});
+  box(0.62,0.55,0.3,porc,0,0.72,-0.28,g);
+  box(0.66,0.08,0.34,dark,0,1.02,-0.28,g);
+  box(0.2,0.1,0.06,dark,0.18,0.95,-0.1,g);
+  box(0.68,0.3,0.07,metal,0,0.78,-0.09,g);
+  cyl(0.34,0.2,0.5,porc,0,0.3,0,g,24);
+  tor(0.36,0.05,porc,0,0.55,0,g);
+  box(0.5,0.1,0.5,dark,0,0.05,0,g);
+  box(0.5,0.22,0.06,metal,0,0.3,0.31,g);
+  box(0.06,0.22,0.42,metal,-0.29,0.3,0,g);
+  box(0.06,0.22,0.42,metal,0.29,0.3,0,g);
+  const head=new THREE.Group();head.position.set(0,0.78,0.05);g.add(head);
+  const faceM=M(0xd9b28c,{roughness:.85});
+  sph(0.16,faceM,0,0.12,0.02,head);
+  sph(0.03,new THREE.MeshBasicMaterial({color:0xf2f2f2}),-0.055,0.17,0.15,head);
+  sph(0.03,new THREE.MeshBasicMaterial({color:0xf2f2f2}),0.055,0.17,0.15,head);
+  sph(0.014,new THREE.MeshBasicMaterial({color:0x101010}),-0.055,0.17,0.176,head);
+  sph(0.014,new THREE.MeshBasicMaterial({color:0x101010}),0.055,0.17,0.176,head);
+  box(0.06,0.014,0.012,M(0x3a2a1c),-0.055,0.215,0.155,head).rotation.z=-0.25;
+  box(0.06,0.014,0.012,M(0x3a2a1c),0.055,0.215,0.155,head).rotation.z=0.25;
+  box(0.11,0.04,0.012,new THREE.MeshBasicMaterial({color:0x4a1010}),0,0.05,0.15,head);
+  for(let i=-1;i<=1;i++)box(0.02,0.026,0.01,new THREE.MeshBasicMaterial({color:0xe8e8e0}),i*0.036,0.05,0.154,head);
+  if(o.visor)box(0.32,0.06,0.02,new THREE.MeshBasicMaterial({color:0x66d9ff}),0,0.17,0.165,head);
+  const jm=metal;
+  cyl(0.07,0.09,0.4,jm,-0.24,0.45,-0.34,g);
+  cyl(0.07,0.09,0.4,jm,0.24,0.45,-0.34,g);
+  cyl(0.04,0.04,0.02,new THREE.MeshBasicMaterial({color:0x66d9ff}),-0.24,0.24,-0.34,g);
+  cyl(0.04,0.04,0.02,new THREE.MeshBasicMaterial({color:0x66d9ff}),0.24,0.24,-0.34,g);
+  g.scale.setScalar(o.scale||1);
+  g.userData={head,skibidi:1,phase:Math.random()*6,baseRy:0};
   characters.push(g);
   return g;
 }
 function updChars(dt){
   characters.forEach(c=>{
     const u=c.userData;if(!c.visible)return;
-    ['legL','legR','armL','armR'].forEach(k=>{
+    if(u.legL)['legL','legR','armL','armR'].forEach(k=>{
       const tg=u.targets[k];
       if(tg!==undefined){u[k].rotation.x+=(tg-u[k].rotation.x)*Math.min(1,dt*5);}
       else if(u.walkAmp>0){
@@ -337,8 +375,8 @@ function updChars(dt){
         u[k].rotation.x=Math.sin(u.walkT+ph)*u.walkAmp;
       }
     });
-    if(u.walkAmp>0)u.walkT+=dt*7.5;
-    u.flick.forEach(f=>{
+    if(u.walkAmp>0&&u.legL)u.walkT+=dt*7.5;
+    (u.flick||[]).forEach(f=>{
       if(f.m){const n=0.75+Math.random()*f.amp;f.m.color.copy(f.base).multiplyScalar(n);}
     });
   });
@@ -381,9 +419,10 @@ const bursts=[];
 function burst(pos,o){bursts.push(new Burst(pos,o));}
 function smokeTeleport(pos,big){
   const s=big?1.6:1;
-  burst(pos,{color:0x101010,count:big?70:40,speed:3.2*s,life:2.4,size:0.8*s,grav:0.5,smoke:1});
-  burst(new THREE.Vector3(pos.x,pos.y+0.8,pos.z),{color:0x000000,count:big?50:30,speed:2.2*s,life:2.8,size:1.1*s,grav:0.8,smoke:1});
-  burst(pos,{color:0x2b2b2b,count:20,speed:1.4*s,life:3.2,size:1.4*s,grav:1.2,smoke:1});
+  burst(pos,{color:0x020202,count:big?80:46,speed:3.4*s,life:2.6,size:0.9*s,grav:0.4,smoke:1});
+  burst(new THREE.Vector3(pos.x,pos.y+0.8,pos.z),{color:0x000000,count:big?56:34,speed:2.3*s,life:3.0,size:1.25*s,grav:0.7,smoke:1});
+  burst(pos,{color:0x0a0a0a,count:24,speed:1.5*s,life:3.4,size:1.5*s,grav:1.1,smoke:1});
+  burst(new THREE.Vector3(pos.x,pos.y+0.3,pos.z),{color:0x000000,count:big?30:18,speed:0.9*s,life:2.2,size:1.7*s,grav:-0.4,smoke:1});
   sfx.smoke();
 }
 
@@ -454,6 +493,7 @@ function setWorld(w){
   tor(0.75,0.035,M(0x39404e,{metalness:.7,roughness:.3}),0,1.35,1.14,pod);
   tor(0.75,0.035,M(0x39404e,{metalness:.7,roughness:.3}),0,1.35,-1.14,pod);
   window.canopy=canopy;
+  pod.scale.setScalar(0.78);
   const pod2=new THREE.Group();pod2.position.set(2.9,0,9.6);pod2.rotation.y=-0.4;worldBase.add(pod2);
   box(1.4,0.5,2.5,M(0x2e3542,{metalness:.55,roughness:.45}),0,0.25,0,pod2);
   const can2=new THREE.Mesh(
@@ -461,6 +501,7 @@ function setWorld(w){
     new THREE.MeshStandardMaterial({color:0x9fd8ff,transparent:true,opacity:0.1,roughness:.05,metalness:.1,side:THREE.DoubleSide,depthWrite:false})
   );
   can2.rotation.x=Math.PI/2;can2.position.set(0,1.35,0);pod2.add(can2);
+  pod2.scale.setScalar(0.78);
 
   const doorM=M(0x39404e,{roughness:.4,metalness:.6});
   window.doorL=box(0.98,2.3,0.1,doorM,-0.49,1.15,3.5,worldBase);
@@ -499,15 +540,24 @@ function setWorld(w){
   container(-18.6,-48.7,0,contCols[2],2.4);container(-7.6,-48.9,0.05,contCols[4],2.4);
 
   const colM=M(0x2a2f38,{metalness:.5,roughness:.5});
-  [[-22,-37.5],[-3.4,-37.5],[-22,-48.5],[-3.4,-48.5]].forEach(p=>{
-    box(0.5,6.2,0.5,colM,p[0],3.1,p[1],worldBase);
+  [[-29,-51],[-13,-51],[3,-51],[-29,-21],[3,-21],[-29,-36],[3,-36]].forEach(p=>{
+    box(0.6,6.4,0.6,colM,p[0],3.2,p[1],worldBase);
   });
-  box(20.6,0.5,12.6,M(0x252a33,{metalness:.45,roughness:.55}),-12.7,6.4,-43,worldBase);
-  box(20.6,0.15,12.6,M(0x1b1f27),-12.7,6.12,-43,worldBase);
-  for(let i=0;i<3;i++){
-    box(2.6,0.06,1.2,new THREE.MeshBasicMaterial({color:0xcfe8ff}),-18+i*5.3,5.8,-43,worldBase);
+  box(46,0.6,32,M(0x252a33,{metalness:.45,roughness:.55}),-8,6.7,-36,worldBase);
+  box(46,0.16,32,M(0x1b1f27),-8,6.36,-36,worldBase);
+  for(let i=0;i<5;i++){
+    box(3.2,0.08,1.4,new THREE.MeshBasicMaterial({color:0xcfe8ff}),-22+i*9,6.12,-36,worldBase);
   }
-  const hl=new THREE.PointLight(0xbfe8ff,0.7,34);hl.position.set(-12.7,5.4,-43);worldBase.add(hl);
+  box(46,6.4,0.5,M(0x2b313c,{roughness:.55,metalness:.45}),-8,3.2,-51.2,worldBase);
+  box(0.5,6.4,32,M(0x2b313c,{roughness:.55,metalness:.45}),-30.7,3.2,-36,worldBase);
+  box(0.5,6.4,32,M(0x2b313c,{roughness:.55,metalness:.45}),14.7,3.2,-36,worldBase);
+  const hl1=new THREE.PointLight(0xbfe8ff,0.8,42);hl1.position.set(-20,5.6,-41);worldBase.add(hl1);
+  const hl2=new THREE.PointLight(0xbfe8ff,0.8,42);hl2.position.set(-4,5.6,-41);worldBase.add(hl2);
+  const hl3=new THREE.PointLight(0xbfe8ff,0.5,34);hl3.position.set(-12,5.6,-30);worldBase.add(hl3);
+  box(30,0.06,18,M(0x23262e,{roughness:.8,metalness:.3}),-13,0.02,-41,worldBase);
+  [[-26.5,-41],[-13,-32.2],[-13,-49.8]].forEach(p=>{
+    box(27,0.05,0.32,new THREE.MeshBasicMaterial({color:0x8a7a2a}),p[0],0.08,p[1],worldBase);
+  });
 
   const markM=new THREE.MeshBasicMaterial({color:0x2a6f8f});
   const ring1=tor(7.6,0.06,markM,-12.75,0.03,-40.2,worldBase);ring1.rotation.x=Math.PI/2;
@@ -518,9 +568,10 @@ function setWorld(w){
 
 /* спикермен-вестник */
 const giver=makeHumanoid({speaker:1,shoulder:1});
-giver.position.set(2.3,0,1.8);worldBase.add(giver);
-const giverStart=new THREE.Vector3(2.3,0,1.8);
-const giverEnd=new THREE.Vector3(0.5,0,3.4);
+giver.position.set(2.6,0,6.8);worldBase.add(giver);
+giver.rotation.y=-0.9;
+const giverStart=new THREE.Vector3(2.6,0,6.8);
+const giverEnd=new THREE.Vector3(0.6,0,5.4);
 const devM=new THREE.Group();
 box(0.16,0.24,0.06,M(0x14161c,{metalness:.6}),0,0,0,devM);
 box(0.11,0.16,0.02,new THREE.MeshBasicMaterial({color:0x53ff9e}),0,0.02,0.04,devM);
@@ -531,51 +582,50 @@ devHud.scale.setScalar(1.2);devHud.visible=false;camera.add(devHud);
 
 /* ---------- отряд (v2: + SWAT скибидист, живой, дальше от мед-отсека) ---------- */
 const squad=[];
+const squadDefs=[
+  {o:{speaker:1,knife:1,coat:1,body:0x191b22,accent:0x1d2027},p:[-21.5,-41.0],ry:0.35,idle:'scan',
+   pose:{armLx:-0.9,armRx:-0.9,armLz:0.55,armRz:-0.55}},
+  {o:{speaker:1,knife:1,coat:1,body:0x191b22,accent:0x1d2027},p:[-20.1,-38.9],ry:0.12,idle:'shift',
+   pose:{armRx:-1.25}},
+  {o:{speaker:1,knife:1,coat:1,body:0x191b22,accent:0x1d2027},p:[-18.9,-41.4],ry:0.55,idle:'nod',
+   pose:{armLx:0.42,armRx:0.42,armLz:0.28,armRz:-0.28}},
+  {o:{speaker:1,hammer:1,shoulder:1,body:0x20242c},p:[-17.3,-43.3],ry:0.3,idle:'nod',pose:{armRx:-0.55}},
+  {o:{speaker:1,hammer:1,shoulder:1,body:0x20242c},p:[-16.2,-39.6],ry:-0.15,idle:'scan',pose:{armRx:0.15}},
+  {o:{speaker:1,cannon:1,shoulder:1,scale:1.62,body:0x0e0f13,accent:0x191b21},p:[-15.4,-43.2],ry:0.2,idle:'shift',pose:{armRx:-1.4}},
+  {o:{speaker:1,cannon:1,shoulder:1,scale:1.62,body:0x0e0f13,accent:0x191b21},p:[-13.4,-39.6],ry:-0.3,idle:'nod',pose:{armRx:-0.35}},
+  {o:{skibidi:1,scale:0.95},p:[-11.2,-43.4],ry:0.25,idle:'hop'},
+  {o:{skibidi:1,scale:0.9},p:[-10.4,-41.0],ry:0.0,idle:'hop'},
+  {o:{skibidi:1,scale:1.0,visor:1},p:[-9.6,-43.2],ry:0.45,idle:'hop'},
+  {o:{toilet:1,helmet:1,vest:1,rifle:1,scale:0.98,body:0x23282f,accent:0x2d3540},p:[-8.6,-39.6],ry:-0.2,idle:'swat'},
+  {o:{camerahead:1,vest:1,scale:0.9,body:0x1b201b,accent:0x242b24},p:[-7.2,-42.2],ry:0.3,idle:'march',amp:0.08,tg:{armR:-1.55}},
+  {o:{camerahead:1,vest:1,scale:0.9,body:0x1b201b,accent:0x242b24},p:[-6.3,-40.2],ry:-0.35,idle:'shift'},
+];
 (function buildSquad(){
-  const b1=makeHumanoid({speaker:1,knife:1,coat:1,body:0x191b22,accent:0x1d2027});
-  b1.position.set(-20,0,-40);squad.push(b1);
-  const b2=makeHumanoid({speaker:1,knife:1,coat:1,body:0x191b22,accent:0x1d2027});
-  b2.position.set(-18.6,0,-40.2);b2.rotation.y=0.08;squad.push(b2);
-  const b3=makeHumanoid({speaker:1,knife:1,coat:1,body:0x191b22,accent:0x1d2027});
-  b3.position.set(-17.2,0,-39.9);b3.rotation.y=-0.08;squad.push(b3);
-  const s1=makeHumanoid({speaker:1,hammer:1,shoulder:1,body:0x20242c});
-  s1.position.set(-15.9,0,-40.1);squad.push(s1);
-  const s2=makeHumanoid({speaker:1,hammer:1,shoulder:1,body:0x20242c});
-  s2.position.set(-14.8,0,-39.9);s2.rotation.y=0.05;squad.push(s2);
-  const L1=makeHumanoid({speaker:1,cannon:1,shoulder:1,scale:1.62,body:0x0e0f13,accent:0x191b21});
-  L1.position.set(-13.2,0,-40.4);squad.push(L1);
-  const L2=makeHumanoid({speaker:1,cannon:1,shoulder:1,scale:1.62,body:0x0e0f13,accent:0x191b21});
-  L2.position.set(-11.6,0,-40.3);L2.rotation.y=-0.06;squad.push(L2);
-  const m1=makeHumanoid({toilet:1,vest:1,jet:1,scale:0.85,body:0x2a2d33});
-  m1.position.set(-10.2,0,-39.9);squad.push(m1);
-  const m2=makeHumanoid({toilet:1,vest:1,jet:1,scale:0.85,body:0x2a2d33});
-  m2.position.set(-9.4,0,-40.2);squad.push(m2);
-  const m3=makeHumanoid({toilet:1,vest:1,jet:1,scale:0.85,body:0x2a2d33});
-  m3.position.set(-8.6,0,-39.9);squad.push(m3);
-  const swat=makeHumanoid({toilet:1,helmet:1,vest:1,rifle:1,scale:0.98,body:0x23282f,accent:0x2d3540});
-  swat.position.set(-7.5,0,-40.3);swat.userData.targets.armR=-0.95;squad.push(swat);
-  const c1=makeHumanoid({camerahead:1,vest:1,scale:0.9,body:0x1b201b,accent:0x242b24});
-  c1.position.set(-6.4,0,-40.0);squad.push(c1);
-  const c2=makeHumanoid({camerahead:1,vest:1,scale:0.9,body:0x1b201b,accent:0x242b24});
-  c2.position.set(-5.5,0,-40.1);c2.rotation.y=0.07;squad.push(c2);
-  squad.forEach((s,i)=>{
-    s.userData.baseRy=s.rotation.y;
-    s.userData.phase=i*1.7;
+  squadDefs.forEach((d,i)=>{
+    const s=d.o.skibidi?makeSkibidi(d.o):makeHumanoid(d.o);
+    s.position.set(d.p[0],0,d.p[1]);s.rotation.y=d.ry;
+    s.userData.baseRy=d.ry;s.userData.phase=i*1.37;s.userData.idleKind=d.idle;
+    s.userData.bx=d.p[0];
+    if(d.amp)s.userData.walkAmp=d.amp;
+    if(d.tg)Object.assign(s.userData.targets,d.tg);
+    if(d.pose){
+      const u=s.userData;
+      ['armL','armR'].forEach(k=>{
+        if(d.pose[k+'x']!==undefined)u[k].rotation.x=d.pose[k+'x'];
+        if(d.pose[k+'z']!==undefined)u[k].rotation.z=d.pose[k+'z'];
+      });
+    }
+    squad.push(s);worldBase.add(s);
   });
-  m1.userData.walkAmp=0.17;m2.userData.walkAmp=0.17;m3.userData.walkAmp=0.17;
-  c1.userData.walkAmp=0.08;c2.userData.walkAmp=0.08;
-  window.squadTurn=[s2,L2,m2];
-  window.swat=swat;
-  squad.forEach(s=>worldBase.add(s));
-  window.squadBattlePos=[[-4.0,-7],[-5.2,-7.3],[-2.9,-7.1],[-6.4,-7.2],[-1.9,-7.2],
-    [-7.8,-7.6],[-0.9,-7.6],[-3.4,-6.2],[-2.6,-6.4],[-1.6,-6.2],[-4.6,-6.3],[-1.0,-6.3],[-5.6,-6.3]];
+  window.squadTurn=[squad[1],squad[6],squad[9]];
+  window.swat=squad[10];
 })();
 window.blade1=squad[0];
 
 /* Poli (Large TV Man), раненый — появляется ЗА отрядом */
 const poli=makeHumanoid({tvhead:1,tvw:1.05,tvh:0.78,screen:0x7a4dff,antenna:1,crack:1,
   scale:2.15,body:0x1a1e2a,accent:0x252b3a});
-poli.position.set(-14,0,-47.5);poli.visible=false;worldBase.add(poli);
+poli.position.set(-11.0,0,-48.2);poli.visible=false;worldBase.add(poli);
 poli.userData.targets.armR=0.3;poli.userData.targets.armL=0.4;
 poli.rotation.z=0.05;
 
@@ -835,26 +885,29 @@ function hudSet(t){el('hud').innerHTML=t;}
 /* ---------- timeline ---------- */
 let T=0,started=false,evIdx=0;
 const segs=[
-  {t0:0,t1:5,p0:[0,0.95,8.2],p1:[0,0.98,8.2],l0:[0,3.3,8.2],l1:[0,2.0,6.0]},
-  {t0:5,t1:8,p0:[0,0.98,8.2],p1:[0,1.35,8.0],l0:[0,2.0,6.0],l1:[0,1.35,4.6]},
-  {t0:8,t1:13,p0:[0,1.35,8.0],p1:[0,1.6,6.2],l0:[0,1.35,4.6],l1:[0,1.4,3.0],bob:0.03},
-  {t0:13,t1:14.5,p0:[0,1.6,6.2],p1:[0,1.62,4.9],l0:[0,1.4,3.0],l1:[0,1.5,1.5],bob:0.03},
-  {t0:14.5,t1:21,p0:[0,1.62,4.9],p1:[0,1.64,4.4],look:'giver'},
-  {t0:21,t1:24,p0:[0,1.64,4.4],p1:[0,1.64,4.3],look:'giver'},
-  {t0:24,t1:27.5,p0:[0,1.64,4.3],p1:[0,1.7,3.9],l0:[-3,2.6,0],l1:[3,2.6,0]},
-  {t0:27.5,t1:33,p0:[0,1.7,3.9],p1:[0,2.6,-10],l0:[0,2.2,-10],l1:[0,2.4,-28],bob:0.1},
-  {t0:33,t1:38.5,p0:[0,2.6,-10],p1:[-11.2,2.2,-32],l0:[0,2.4,-28],l1:[-13,2.4,-41],bob:0.09},
-  {t0:38.5,t1:41,p0:[-11.2,2.2,-32],p1:[-12.2,1.85,-36.0],l0:[-13,2.4,-41],l1:[-12.3,2.3,-40.5],bob:0.05},
-  {t0:41,t1:46.5,p0:[-12.2,1.85,-36.0],p1:[-12.4,1.9,-36.4],look:'poli'},
-  {t0:46.5,t1:49,p0:[-12.4,1.9,-36.4],p1:[-12.4,1.95,-36.6],look:'poli'},
+  {t0:0,t1:5,p0:[0,0.85,8.2],p1:[0,0.88,8.2],l0:[0,3.0,8.2],l1:[0,1.9,6.0]},
+  {t0:5,t1:8,p0:[0,0.88,8.2],p1:[0,1.5,8.0],l0:[0,1.9,6.0],l1:[0,1.45,4.6]},
+  {t0:8,t1:13,p0:[0,1.5,8.0],p1:[0,1.56,6.2],l0:[0,1.45,4.6],l1:[0,1.5,3.0],bob:0.028},
+  {t0:13,t1:14.5,p0:[0,1.56,6.2],p1:[0,1.58,5.2],l0:[0,1.5,3.0],l1:[0,1.55,1.8],bob:0.028},
+  {t0:14.5,t1:21,p0:[0,1.58,5.2],p1:[0,1.6,4.9],look:'giver',bob:0.02},
+  {t0:21,t1:24,p0:[0,1.6,4.9],p1:[0,1.62,4.6],look:'giver',bob:0.02},
+  {t0:24,t1:27.5,p0:[0,1.62,4.6],p1:[0,1.66,3.9],l0:[-3,2.6,0],l1:[2,2.6,0],bob:0.02},
+  {t0:27.5,t1:30.4,p0:[0,1.66,3.9],p1:[0,2.35,0.2],l0:[2,2.6,0],l1:[0,2.4,-12],bob:0.05},
+  {t0:30.4,t1:34.6,p0:[0,2.35,0.2],p1:[-6.6,2.55,-16],l0:[0,2.4,-12],l1:[-11,2.4,-32],bob:0.07},
+  {t0:34.6,t1:38.6,p0:[-6.6,2.55,-16],p1:[-11.2,2.15,-33.5],l0:[-11,2.4,-32],l1:[-13,2.3,-41],bob:0.06},
+  {t0:38.6,t1:41,p0:[-11.2,2.15,-33.5],p1:[-11.9,1.95,-36.2],l0:[-13,2.3,-41],l1:[-13.2,2.4,-41.8],bob:0.03},
+  {t0:41,t1:46.5,p0:[-11.9,1.95,-36.2],p1:[-12.0,1.98,-36.5],look:'poli'},
+  {t0:46.5,t1:49,p0:[-12.0,1.98,-36.5],p1:[-12.0,2.0,-36.7],look:'poli'},
   {t0:49.5,t1:56,p0:[0,1.8,0],p1:[0,1.85,-6],l0:[0,1.8,-14],l1:[0,2.1,-24]},
-  {t0:56.5,t1:60,p0:[0,1.6,3.6],p1:[0,1.6,3.2],l0:[0,1.3,-5],l1:[-3,1.2,-5]},
-  {t0:60,t1:66,p0:[0,1.6,3.2],p1:[0.4,1.55,2.6],l0:[-3,1.2,-5],l1:[0,1.3,-4.5],bob:0.02},
-  {t0:66,t1:68,p0:[0.4,1.55,2.6],p1:[0.4,1.6,2.6],l0:[0,1.3,-4.5],l1:[0,5.5,-24]},
+  {t0:56.5,t1:59.8,p0:[0,1.75,2.9],p1:[-0.6,1.7,2.6],l0:[-6,1.6,-5],l1:[-6.5,1.1,-5.2]},
+  {t0:59.8,t1:62.6,p0:[-0.6,1.7,2.6],p1:[-1.4,1.62,2.4],l0:[-6.5,1.1,-5.2],l1:[-7.2,1.1,-4.9]},
+  {t0:62.6,t1:64.4,p0:[-1.4,1.62,2.4],p1:[-1.8,1.6,2.3],l0:[-7.2,1.1,-4.9],l1:[-7.6,1.2,-4.8]},
+  {t0:64.4,t1:66.4,p0:[-1.8,1.6,2.3],p1:[-2.2,1.62,2.3],l0:[-7.6,1.2,-4.8],l1:[-10.4,1.3,-3.8]},
+  {t0:66.4,t1:68,p0:[-2.2,1.62,2.3],p1:[-2.2,1.7,2.3],l0:[-10.4,1.3,-3.8],l1:[0,6.5,-24]},
   {t0:69.5,t1:75,p0:[0,2.0,2],p1:[0,1.9,-3],l0:[0,1.6,-16],l1:[0,2.0,-24]},
-  {t0:75,t1:81,p0:[0,1.9,-3],p1:[0,1.95,-3.2],l0:[0,2.0,-24],l1:[15,2.6,-27]},
-  {t0:81,t1:87,p0:[0,1.95,-3.2],p1:[0,2.0,-3.2],l0:[15,2.6,-27],l1:[-16,3,-29]},
-  {t0:87,t1:94,p0:[0,2.0,-3.2],p1:[0,2.1,-3.2],l0:[-16,3,-29],l1:[0,11,-40]},
+  {t0:75,t1:81,p0:[0,1.9,-3],p1:[0,1.95,-3.2],l0:[0,2.0,-24],l1:[7,2.2,-9]},
+  {t0:81,t1:87,p0:[0,1.95,-3.2],p1:[0,2.0,-3.2],l0:[7,2.2,-9],l1:[-6,2.4,-10]},
+  {t0:87,t1:94,p0:[0,2.0,-3.2],p1:[0,2.1,-3.2],l0:[-6,2.4,-10],l1:[0,11,-40]},
 ];
 const events=[
   {t:0.2,fn:()=>{setWorld('base');}},
@@ -880,7 +933,7 @@ const events=[
   {t:37.8,fn:()=>{sfx.jetSet(0.2);}},
   {t:39.0,fn:()=>{sfx.jetStop();window.jetOn=false;hudSet('TR: <span style="color:#53ff9e">ONLINE</span>');}},
   {t:39.2,fn:()=>{sub('ОТРЯД У ТОЧКИ ТЕЛЕПОРТА — ЗАПАДНЫЙ ПЕРИМЕТР',3,true);}},
-  {t:40.8,fn:()=>{smokeTeleport(new THREE.Vector3(-14,2.4,-47.5),true);poli.visible=true;
+  {t:40.8,fn:()=>{smokeTeleport(new THREE.Vector3(-11,2.4,-48.2),true);poli.visible=true;
     window.squadTurn.forEach(s=>{s.userData.face='poli';});}},
   {t:42.6,fn:()=>{sfx.tvVoice();sub('POLI (LARGE TV MAN): *помехи* …быстрее… астро везде…',3.2);}},
   {t:45.4,fn:()=>{sfx.tvVoice();sub('POLI: Держитесь рядом. Веду на поле боя.',2.4);}},
@@ -895,8 +948,9 @@ const events=[
     renderer.domElement.style.filter='saturate(1.06) brightness(1.03)';
     el('fade').style.transition='opacity 1.2s';el('fade').style.opacity=0;}},
   {t:57.2,fn:()=>{sub('ФЛЕШБЭК — ЭПИЗОД 57',3,true);sfx.boom();}},
-  {t:58.4,fn:()=>{smokeTeleport(new THREE.Vector3(-6.5,1.1,-5.2));tvWoman.visible=true;
+  {t:58.4,fn:()=>{tvWoman.visible=true;tvWoman.position.set(-6.5,6,-5.2);tvWoman.rotation.y=-1.05;
     tvWoman.userData.targets.armR=-1.25;tvWoman.userData.targets.armL=-0.5;}},
+  {t:58.9,fn:()=>{window.tvDrop=0;}},
   {t:59.0,fn:()=>{window.fbAnim=true;}},
   {t:62.6,fn:()=>{sub('CH4D: Это 57-й… Она спасла вантузмена. Не меня.',3.6);}},
   {t:66.0,fn:()=>{sfx.boom();flashI=1.6;flashLight.position.set(6,3,-20);flashLight.color.setHex(0xffcc88);}},
@@ -904,16 +958,22 @@ const events=[
   {t:67.8,fn:()=>{el('fade').style.transition='opacity .35s';el('fade').style.opacity=1;}},
   {t:68.7,fn:()=>{setWorld('battle');sfx.droneStop();sfx.whoosh();startBeat();
     renderer.domElement.style.filter='';
+    const BP=[[-5.6,-8.2,Math.PI-0.25],[-4.2,-6.6,Math.PI-0.1],[-3.0,-8.6,Math.PI-0.45],
+      [-1.9,-9.9,Math.PI-0.2],[-0.9,-7.0,Math.PI+0.15],[0.4,-9.4,Math.PI-0.2],[1.6,-7.2,Math.PI+0.3],
+      [2.6,-10.0,Math.PI-0.3],[3.3,-8.0,Math.PI],[4.2,-9.8,Math.PI-0.5],[5.1,-7.4,Math.PI+0.2],
+      [6.0,-9.2,Math.PI-0.3],[6.8,-7.6,Math.PI+0.35]];
     squad.forEach((s,i)=>{
       worldBattle.add(s);
+      const d=BP[i]||[rnd(-6,6),-8,Math.PI];
       s.userData.face=null;
-      s.userData.baseRy=Math.PI;
-      s.rotation.y=Math.PI;
-      const bp=window.squadBattlePos[i]||[rnd(-6,6),-7];
-      s.position.set(bp[0],0,bp[1]);
+      s.userData.baseRy=d[2];
+      s.rotation.y=d[2];
+      s.rotation.z=0;
+      s.position.set(d[0],0,d[1]);
+      s.userData.bx=d[0];
     });
     worldBattle.add(poli);
-    poli.position.set(-9.5,0,-9.5);
+    poli.position.set(0.8,0,-13.8);
     poli.visible=true;
     smokeTeleport(new THREE.Vector3(0,1.5,-4),true);
     el('fade').style.transition='opacity 2s';el('fade').style.opacity=0;}},
@@ -967,7 +1027,7 @@ let last=performance.now(),lastSpark=0,doorK=0,canopyK=0;
 window.shake=0;window.alarm=false;
 function getLook(name){
   if(name==='giver'){giver.updateMatrixWorld();return tmpB.set(giver.position.x,1.78,giver.position.z);}
-  if(name==='poli'){poli.updateMatrixWorld();return tmpB.set(poli.position.x,3.9,poli.position.z);}
+  if(name==='poli'){poli.updateMatrixWorld();return tmpB.set(poli.position.x,4.1,poli.position.z);}
   return tmpL;
 }
 
@@ -997,11 +1057,20 @@ function update(dt){
   if(worldBase.visible||worldBattle.visible){
     squad.forEach(s=>{
       const u=s.userData,ph=u.phase||0;
+      if(u.skibidi){
+        s.position.y=0.02+Math.abs(Math.sin(T*1.7+ph))*0.04;
+        if(u.head){u.head.rotation.z=Math.sin(T*1.1+ph)*0.09;u.head.position.y=0.78+Math.sin(T*2.1+ph)*0.014;}
+        s.rotation.y=(u.baseRy||0)+Math.sin(T*0.4+ph)*0.06;
+        return;
+      }
       s.position.y=Math.abs(Math.sin(T*1.4+ph))*0.012;
-      if(u.face==='poli'&&poli.visible&&worldBase.visible){s.lookAt(poli.position.x,0,poli.position.z);}
-      else{s.rotation.y=(u.baseRy||0)+Math.sin(T*0.45+ph)*0.05;}
+      if(u.idleKind==='scan'&&u.head)u.head.rotation.y=Math.sin(T*0.55+ph)*0.55;
+      else if(u.idleKind==='nod'&&u.head)u.head.rotation.x=Math.sin(T*0.8+ph)*0.1;
+      else if(u.idleKind==='shift'){s.rotation.z=Math.sin(T*0.7+ph)*0.022;s.position.x=u.bx+Math.sin(T*0.45+ph)*0.06;}
+      if(u.face==='poli'&&poli.visible&&worldBase.visible)s.lookAt(poli.position.x,0,poli.position.z);
+      else s.rotation.y=(u.baseRy||0)+Math.sin(T*0.45+ph)*0.05;
     });
-    if(window.swat){window.swat.userData.targets.armR=-0.95+Math.sin(T*0.6)*0.18;}
+    if(window.swat)window.swat.userData.targets.armR=-1.2+Math.sin(T*0.6)*0.16;
   }
   /* Poli: смотрит на нас, искрит */
   if(poli.visible){
@@ -1012,12 +1081,44 @@ function update(dt){
   }
   /* флешбэк: TV Woman тащит Plungerman */
   if(window.fbAnim){
-    const k=smooth(clamp((T-59)/6.5,0,1));
-    tvWoman.position.set(-6.5+k*5.2,0,-5.2+k*0.7);
-    plunger.position.set(-7.4+k*5.2,0,-4.7+k*0.6);
-    tvWoman.lookAt(tvWoman.position.x+1,0,tvWoman.position.z+0.15);
-    if(Math.random()<dt*1.5)burst(new THREE.Vector3(rnd(-8,4),0.15,rnd(-6,-2)),
-      {color:0xc9a56a,count:4,speed:0.8,life:0.9,size:0.3,grav:0.4,smoke:1});
+    const tw=tvWoman,pl=plunger;
+    if(window.tvDrop!==undefined&&window.tvDrop<1){
+      window.tvDrop=Math.min(1,window.tvDrop+dt/0.75);
+      const k=window.tvDrop;
+      tw.position.set(-6.5,6*(1-k)*(1-k),-5.2);
+      if(k>=1){smokeTeleport(new THREE.Vector3(-6.5,0.5,-5.2));window.shake=Math.max(window.shake,0.15);}
+    }else if(T<62.6){
+      const k=smooth(clamp((T-59.9)/2.5,0,1));
+      tw.position.set(-6.5-k*0.62,Math.abs(Math.sin(T*6.4))*0.03,-5.2+k*0.3);
+      tw.lookAt(tw.position.x-2,0,tw.position.z+1);
+      if(tw.userData.legL){
+        tw.userData.legL.rotation.x=Math.sin(T*7.4)*0.42;
+        tw.userData.legR.rotation.x=Math.sin(T*7.4+Math.PI)*0.42;
+      }
+      tw.userData.targets.armR=-0.25;tw.userData.targets.armL=-0.2;
+      if(Math.random()<dt*7)burst(new THREE.Vector3(tw.position.x,0.08,tw.position.z),
+        {color:0xc9a56a,count:2,speed:0.6,life:0.7,size:0.22,grav:0.5,smoke:1});
+    }else if(T<63.6){
+      tw.userData.targets.armR=-1.15;
+      pl.userData.targets.armL=-0.95;
+      if(pl.userData.head)pl.userData.head.rotation.y=-0.6+Math.sin(T*0.9)*0.1;
+    }else if(T<64.4){
+      const k=smooth(clamp((T-63.6)/0.8,0,1));
+      pl.lookAt(pl.position.x-2,0,pl.position.z+1);
+      pl.rotation.z=0.13*(1-k);
+      pl.userData.targets.legL=-0.15;pl.userData.targets.legR=-0.2;
+      pl.position.set(-7.12+k*0.4,0,-4.88+k*0.12);
+      tw.position.set(-6.9,0,-5.0);
+    }else{
+      const k=smooth(clamp((T-64.4)/2.0,0,1));
+      const px=-7.5-k*3.1,pz=-4.9+k*1.05;
+      const hop=Math.abs(Math.sin(T*5.4))*0.035;
+      tw.position.set(px,hop,pz);
+      pl.position.set(px-0.42,hop+0.01,pz+0.14);
+      tw.lookAt(px-2,0,pz+1);pl.lookAt(px-2,0,pz+1);
+      if(Math.random()<dt*6)burst(new THREE.Vector3(px+0.4,0.07,pz),
+        {color:0xc9a56a,count:2,speed:0.5,life:0.6,size:0.2,grav:0.5,smoke:1});
+    }
   }
   if(window.titan&&worldFlash.visible){window.titan.rotation.y=0.06+Math.sin(T*0.4)*0.04;}
   for(let i=bursts.length-1;i>=0;i--)if(!bursts[i].update(dt))bursts.splice(i,1);
@@ -1051,6 +1152,10 @@ function update(dt){
       camera.position.x+=Math.sin(T*6.5)*seg.bob*0.4;
     }
     camera.lookAt(look);
+    if(window.jetOn){
+      camera.rotateZ(Math.sin(T*1.15)*0.055);
+      camera.rotateX(0.035+Math.sin(T*0.9)*0.02);
+    }
   }
   camera.rotateY(-mx*0.06);camera.rotateX(-my*0.05);
   if(window.shake>0){
@@ -1060,6 +1165,8 @@ function update(dt){
   }
   if(window.alarm)window.shake=Math.max(window.shake,0.06);
   if(window.jetOn)window.shake=Math.max(window.shake,0.05);
+  const tFov=window.jetOn?78:72;
+  if(Math.abs(camera.fov-tFov)>0.05){camera.fov+=(tFov-camera.fov)*Math.min(1,dt*2.5);camera.updateProjectionMatrix();}
   el('red').style.opacity=window.alarm?(0.35+0.35*Math.sin(T*10)):(parseFloat(el('red').style.opacity||0)*0.9);
   if(T<5.5&&T>0.5){
     if(!window._hb||T-window._hb>1.05){window._hb=T;sfx.thump();}
